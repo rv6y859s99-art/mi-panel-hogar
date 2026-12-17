@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Hogar">
+<title>Mi Hogar | Dashboard</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:#101923;color:#edf3f8;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100%;} .wrap{max-width:1100px;margin:0 auto;padding:16px}
+.top{display:table;width:100%;margin-bottom:13px}.brand,.status{display:table-cell;vertical-align:middle}.brand{font-size:14px;letter-spacing:2px;color:#9fb3c6;font-weight:bold}.status{text-align:right;color:#86d6b0;font-size:11px;letter-spacing:1px}
+.grid{display:table;width:100%;table-layout:fixed;border-spacing:10px;margin:-10px}
+.col{display:table-cell;vertical-align:top;width:50%}
+.card{background:#192635;border:1px solid #293b4d;border-radius:12px;padding:15px;margin-bottom:12px;overflow:hidden}
+.clock{font-size:68px;line-height:1;font-weight:300;letter-spacing:-3px;color:#fff}.date{font-size:17px;color:#b9c9d8;margin-top:8px}.place{font-size:11px;color:#7f9ab1;letter-spacing:1.5px;text-transform:uppercase;margin-top:7px}
+.weatherline{display:table;width:100%}.weatherleft,.weatherright{display:table-cell;vertical-align:middle}.weathericon{font-size:42px;width:58px}.temp{font-size:48px;line-height:1}.condition{font-size:13px;color:#b8c9d9;margin-top:5px}.weatherextra{text-align:right;color:#a9bdcf;font-size:12px;line-height:1.8}
+.heading{font-size:11px;letter-spacing:1.5px;color:#91abc1;font-weight:bold;margin:0 0 12px;text-transform:uppercase}.newsitem{padding:9px 0;border-top:1px solid #2a3b4d}.newsitem:first-of-type{border-top:0}.newsitem a{color:#edf3f8;text-decoration:none;font-size:14px;line-height:1.35}.newsitem a:active{color:#75b9ed}.source{font-size:10px;color:#83a0b8;margin-top:5px;text-transform:uppercase;letter-spacing:.7px}
+.row{display:table;width:100%;border-bottom:1px solid #2a3b4d;padding:8px 0}.row:last-child{border-bottom:0}.row .left{display:table-cell;color:#dce7ef;font-size:13px}.row .right{display:table-cell;text-align:right;color:#8fa9bf;font-size:12px}
+input,button{font-family:Arial,Helvetica,sans-serif}input{background:#101923;border:1px solid #34495d;border-radius:7px;color:#fff;padding:10px;font-size:14px;max-width:100%}.addrow{display:table;width:100%;border-spacing:5px 0;margin-top:8px}.addrow input{display:table-cell;width:100%}.addrow button,.smallbtn{background:#315d7c;border:0;border-radius:7px;color:#fff;padding:10px 12px;font-size:12px;white-space:nowrap}.smallbtn{padding:6px 9px;margin-left:6px}.muted{color:#8299ad;font-size:11px;line-height:1.5}.foot{color:#657e93;text-align:center;font-size:10px;padding:8px 0 18px;letter-spacing:.5px}
+.calendar{width:100%;border-collapse:collapse;text-align:center;font-size:12px}.calendar th{color:#7792aa;font-weight:normal;padding:5px 0}.calendar td{padding:7px 0;color:#dce7ef}.calendar .today{background:#39749b;border-radius:50%;color:#fff;font-weight:bold}.monthnav{display:table;width:100%;margin-bottom:7px}.monthnav strong{display:table-cell;color:#e6eef5;font-size:14px}.monthnav button{background:#263b4e;border:0;border-radius:5px;color:#dce7ef;padding:4px 10px;margin-left:4px}
+@media (max-width:650px){.wrap{padding:10px}.grid{display:block;border-spacing:0;margin:0}.col{display:block;width:100%}.clock{font-size:58px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">MI HOGAR <span style="color:#54728d">/ DASHBOARD</span></div><div class="status">● PANEL ACTIVO</div></div>
+  <div class="grid">
+    <div class="col">
+      <div class="card">
+        <div class="clock" id="clock">--:--</div>
+        <div class="date" id="date">Cargando fecha…</div>
+        <div class="place">BOGOTÁ · COLOMBIA</div>
+      </div>
+      <div class="card">
+        <div class="heading">Clima actual · Bogotá</div>
+        <div class="weatherline"><div class="weatherleft"><div class="weathericon" id="weatherIcon">☁</div></div><div class="weatherleft"><div class="temp" id="temp">--°</div><div class="condition" id="condition">Consultando clima…</div></div><div class="weatherright weatherextra" id="weatherExtra">Humedad: --<br>Viento: --</div></div>
+        <div class="muted" id="weatherUpdated" style="margin-top:10px">El clima requiere conexión a Internet.</div>
+      </div>
+      <div class="card">
+        <div class="heading">Calendario</div>
+        <div class="monthnav"><strong id="monthLabel">Mes</strong><span style="display:table-cell;text-align:right"><button onclick="changeMonth(-1)">‹</button><button onclick="changeMonth(1)">›</button></span></div>
+        <table class="calendar"><thead><tr><th>L</th><th>M</th><th>X</th><th>J</th><th>V</th><th>S</th><th>D</th></tr></thead><tbody id="calendarBody"></tbody></table>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <div class="heading">Bogotá y Cundinamarca</div>
+        <div id="newsLocal"><div class="muted">Cargando titulares…</div></div>
+        <div class="muted" style="margin-top:8px"><a style="color:#83b9df" href="https://www.google.com/search?tbm=nws&q=Bogot%C3%A1+Cundinamarca" target="_blank">Ver más noticias locales ↗</a></div>
+      </div>
+      <div class="card">
+        <div class="heading">Colombia</div>
+        <div id="newsColombia"><div class="muted">Cargando titulares…</div></div>
+        <div class="muted" style="margin-top:8px"><a style="color:#83b9df" href="https://www.google.com/search?tbm=nws&q=noticias+Colombia" target="_blank">Ver más noticias nacionales ↗</a></div>
+      </div>
+      <div class="card">
+        <div class="heading">Internacionales</div>
+        <div id="newsWorld"><div class="muted">Cargando titulares…</div></div>
+        <div class="muted" style="margin-top:8px"><a style="color:#83b9df" href="https://www.google.com/search?tbm=nws&q=noticias+internacionales" target="_blank">Ver más noticias internacionales ↗</a></div>
+      </div>
+      <div class="card">
+        <div class="heading">Recordatorios y avisos</div>
+        <div id="reminders"><div class="muted">Todavía no tienes recordatorios.</div></div>
+        <div class="addrow"><input id="reminderText" type="text" placeholder="Añadir recordatorio"><button onclick="addReminder()">Añadir</button></div>
+        <div class="muted" style="margin-top:8px">Los recordatorios se guardan en este iPad. Los avisos aparecen aquí mientras el panel está abierto.</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">MI HOGAR · INFORMACIÓN ACTUALIZADA CUANDO HAY CONEXIÓN</div>
+</div>
+<script type="text/javascript">
+(function(){
+ var months=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+ var days=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+ function pad(n){return n<10?'0'+n:n;}
+ function tick(){var d=new Date();document.getElementById('clock').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes());document.getElementById('date').innerHTML=days[d.getDay()].replace(/^./,function(s){return s.toUpperCase();})+', '+d.getDate()+' de '+months[d.getMonth()]+' de '+d.getFullYear();}
+ tick();setInterval(tick,15000);
+ var viewDate=new Date();
+ window.changeMonth=function(n){viewDate.setMonth(viewDate.getMonth()+n);drawCalendar();};
+ function drawCalendar(){var y=viewDate.getFullYear(),m=viewDate.getMonth(),first=new Date(y,m,1).getDay(),offset=(first+6)%7,total=new Date(y,m+1,0).getDate(),now=new Date(),html='',day=1;document.getElementById('monthLabel').innerHTML=months[m].replace(/^./,function(s){return s.toUpperCase();})+' '+y;for(var r=0;r<6;r++){html+='<tr>';for(var c=0;c<7;c++){var cell=r*7+c;if(cell<offset||day>total){html+='<td>&nbsp;</td>';}else{var cls=(day===now.getDate()&&m===now.getMonth()&&y===now.getFullYear())?' class="today"':'';html+='<td'+cls+'>'+day+'</td>';day++;}}html+='</tr>';if(day>total)break;}document.getElementById('calendarBody').innerHTML=html;}
+ drawCalendar();
+ function xhr(url,done){try{var x=new XMLHttpRequest();x.onreadystatechange=function(){if(x.readyState===4){if(x.status>=200&&x.status<300){done(null,x.responseText);}else{done(new Error('HTTP '+x.status));}}};x.open('GET',url,true);x.timeout=12000;x.ontimeout=function(){done(new Error('timeout'));};x.onerror=function(){done(new Error('network'));};x.send(null);}catch(e){done(e);}}
+ function loadWeather(){var url='https://api.open-meteo.com/v1/forecast?latitude=4.7110&longitude=-74.0721&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=America%2FBogota';xhr(url,function(err,txt){if(err){document.getElementById('condition').innerHTML='No se pudo consultar el clima';return;}try{var o=JSON.parse(txt),c=o.current,code=c.weather_code,desc='Condiciones variables',ico='☁';if(code===0){desc='Despejado';ico='☀';}else if(code===1||code===2){desc='Parcialmente nublado';ico='⛅';}else if(code===3){desc='Nublado';ico='☁';}else if(code===45||code===48){desc='Neblina';ico='🌫';}else if(code>=51&&code<=67){desc='Llovizna o lluvia';ico='🌧';}else if(code>=71&&code<=77){desc='Nieve';ico='❄';}else if(code>=80&&code<=82){desc='Chubascos';ico='🌦';}else if(code>=95){desc='Tormenta';ico='⛈';}document.getElementById('temp').innerHTML=Math.round(c.temperature_2m)+'°';document.getElementById('condition').innerHTML=desc;document.getElementById('weatherIcon').innerHTML=ico;document.getElementById('weatherExtra').innerHTML='Sensación: '+Math.round(c.apparent_temperature)+'°<br>Humedad: '+c.relative_humidity_2m+'%<br>Viento: '+Math.round(c.wind_speed_10m)+' km/h';document.getElementById('weatherUpdated').innerHTML='Actualizado: '+c.time.replace('T',' ');}catch(e){document.getElementById('condition').innerHTML='Datos meteorológicos no disponibles';}});}
+ loadWeather();setInterval(loadWeather,1800000);
+ function loadNews(target,query){var feed='https://news.google.com/rss/search?q='+encodeURIComponent(query)+'&hl=es-419&gl=CO&ceid=CO:es-419';var url='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed);xhr(url,function(err,txt){var el=document.getElementById(target);if(err){el.innerHTML='<div class="muted">No fue posible cargar titulares. Usa el enlace para consultar las noticias.</div>';return;}try{var data=JSON.parse(txt),items=data.items||[],html='';for(var i=0;i<Math.min(items.length,3);i++){var item=items[i],title=String(item.title||'Noticia').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),link=String(item.link||'#').replace(/"/g,'%22'),source=(item.author||'Fuente de noticias').replace(/</g,'&lt;');html+='<div class="newsitem"><a href="'+link+'" target="_blank">'+title+'</a><div class="source">'+source+'</div></div>';}el.innerHTML=html||'<div class="muted">No hay titulares disponibles.</div>';}catch(e){el.innerHTML='<div class="muted">No se pudieron interpretar los titulares.</div>';}});}
+ loadNews('newsLocal','Bogotá OR Cundinamarca');loadNews('newsColombia','Colombia noticias');loadNews('newsWorld','noticias internacionales mundo');setInterval(function(){loadNews('newsLocal','Bogotá OR Cundinamarca');loadNews('newsColombia','Colombia noticias');loadNews('newsWorld','noticias internacionales mundo');},900000);
+ function getItems(){try{return JSON.parse(localStorage.getItem('miHogarReminders')||'[]');}catch(e){return [];}}
+ function saveItems(a){try{localStorage.setItem('miHogarReminders',JSON.stringify(a));}catch(e){}}
+ window.addReminder=function(){var input=document.getElementById('reminderText'),v=input.value.replace(/^\s+|\s+$/g,'');if(!v)return;var a=getItems();a.push({text:v,done:false});saveItems(a);input.value='';renderReminders();};
+ window.toggleReminder=function(i){var a=getItems();if(a[i]){a[i].done=!a[i].done;saveItems(a);renderReminders();}};
+ window.deleteReminder=function(i){var a=getItems();a.splice(i,1);saveItems(a);renderReminders();};
+ function renderReminders(){var a=getItems(),el=document.getElementById('reminders'),html='';if(!a.length){el.innerHTML='<div class="muted">Todavía no tienes recordatorios.</div>';return;}for(var i=0;i<a.length;i++){html+='<div class="row"><span class="left" style="'+(a[i].done?'text-decoration:line-through;color:#7890a4':'')+'">'+(a[i].done?'✓ ':'')+a[i].text.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span><span class="right"><button class="smallbtn" onclick="toggleReminder('+i+')">'+(a[i].done?'Reabrir':'Listo')+'</button><button class="smallbtn" onclick="deleteReminder('+i+')">×</button></span></div>'; }el.innerHTML=html;}
+ renderReminders();
+ document.getElementById('reminderText').onkeypress=function(e){e=e||window.event;if(e.keyCode===13){window.addReminder();}};
+})();
+</script>
+</body>
+</html>
