@@ -151,9 +151,51 @@ function updateSolar(hour,minute){
   sun.setAttribute('cy',y);
   status.textContent=progress<0.45?'Mañana':progress<0.55?'Mediodía':'Tarde';
 }
-function tick(){var d=new Date(),parts=new Intl.DateTimeFormat('es-CO',{timeZone:activeTimezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d),vals={},dateText=new Intl.DateTimeFormat('es-CO',{timeZone:activeTimezone,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);parts.forEach(function(x){vals[x.type]=x.value});var hh=Number(vals.hour||d.getHours()),p=dayPeriod(hh);$('clock').textContent=(vals.hour||pad(hh))+':'+(vals.minute||pad(d.getMinutes()));$('date').textContent=dateText.replace(/^./,function(x){return x.toUpperCase()});$('daypart').textContent=p[0]+' · zona horaria: '+activeTimezone;document.body.className=p[1]+(document.body.className.indexOf('weather-')>=0?' '+document.body.className.split(' ').filter(function(x){return x.indexOf('weather-')===0}).join(' '):'')}
+function tick(){
+  var d=new Date(),
+  parts=new Intl.DateTimeFormat('es-CO',{
+    timeZone:activeTimezone,
+    hour:'2-digit',
+    minute:'2-digit',
+    hourCycle:'h23'
+  }).formatToParts(d),
+  vals={},
+  dateText=new Intl.DateTimeFormat('es-CO',{
+    timeZone:activeTimezone,
+    weekday:'long',
+    day:'numeric',
+    month:'long',
+    year:'numeric'
+  }).format(d);
+
+  parts.forEach(function(x){
+    vals[x.type]=x.value;
+  });
+
+  var hh=Number(vals.hour||d.getHours()),
+  p=dayPeriod(hh);
+
+  $('clock').textContent=(vals.hour||pad(hh))+':'+(vals.minute||pad(d.getMinutes()));
+
+  $('date').textContent=dateText.replace(/^./,function(x){
+    return x.toUpperCase();
+  });
+
+  $('daypart').textContent=p[0]+' · zona horaria: '+activeTimezone;
+
+  document.body.className=p[1]+(
+    document.body.className.indexOf('weather-')>=0
+    ?' '+document.body.className.split(' ').filter(function(x){
+      return x.indexOf('weather-')===0;
+    }).join(' ')
+    :''
+  );
+
   updateSolar(hh,Number(vals.minute||d.getMinutes()));
-tick();setInterval(tick,15000);
+}
+
+tick();
+setInterval(tick,15000);
 function xhr(url,cb){var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=15000;x.onreadystatechange=function(){if(x.readyState===4){if(x.status>=200&&x.status<300)cb(null,x.responseText);else cb(new Error('HTTP '+x.status))}};x.onerror=function(){cb(new Error('Conexión'))};x.ontimeout=function(){cb(new Error('Tiempo agotado'))};x.send()}
 function weatherInfo(code){if(code===0)return ['Despejado','☀️','clear'];if(code===1)return ['Mayormente despejado','🌤️','clear'];if(code===2)return ['Pocas nubes / parcialmente nublado','⛅','cloud'];if(code===3)return ['Nublado','☁️','cloud'];if(code===45||code===48)return ['Niebla o bruma','🌫️','fog'];if(code>=51&&code<=55)return ['Llovizna','🌦️','rain'];if(code>=56&&code<=57)return ['Llovizna helada','🌧️','rain'];if(code>=61&&code<=65)return ['Lluvia','🌧️','rain'];if(code>=66&&code<=67)return ['Lluvia helada','🌧️','rain'];if(code>=71&&code<=77)return ['Nieve','❄️','snow'];if(code>=80&&code<=82)return ['Chubascos','🌦️','rain'];if(code>=85&&code<=86)return ['Chubascos de nieve','🌨️','snow'];if(code===96)return ['Tormenta','⛈️','storm'];if(code>=95)return ['Tormenta eléctrica','⛈️','storm'];return ['Condiciones variables','🌥️','cloud']}
 function applyWeatherTheme(kind){var cls=kind==='storm'?'storm':kind==='rain'?'rain':kind==='snow'?'snow':kind==='fog'?'fog':kind==='cloud'?'cloud':'clear';var card=document.querySelector('.weather-card');if(card)card.className='card weather-card weather-'+cls}
