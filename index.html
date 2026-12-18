@@ -242,7 +242,6 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
 <div class="notice">El fondo y la ilustración cambian según la hora local y las condiciones meteorológicas. Se usan animaciones ligeras y fondos de respaldo.</div>
 <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><div class="section-head"><div class="eyebrow">Pronóstico · próximas 12 horas</div><span class="muted" id="forecastLabel">Hora local</span></div><div class="hourly" id="hourly"><div class="muted">Cargando pronóstico por horas…</div></div></div><section class="card"><div class="section-head"><div class="eyebrow">Otras ciudades</div></div><div class="formrow"><input id="cityInput" placeholder="Agregar ciudad (ej. Medellín)"><button id="addCity">Agregar ciudad</button></div><div class="cities" id="cities"></div><div class="muted" style="margin-top:9px">Las ciudades adicionales se consultan por separado y no cambian tu reloj local.</div></section>
 </section>
-<section class="card"><div class="eyebrow">Recordatorios</div><div id="reminders"></div><div class="formrow"><input id="reminderText" placeholder="Escribe un pendiente"><button id="addReminder">Añadir</button></div></section>
 </div>
 <div class="stack">
 <section class="card">
@@ -443,9 +442,6 @@ $('addCity').onclick=function(){var name=$('cityInput').value.trim();if(!name)re
 renderCities();
 setInterval(renderCities,60000);
 function getEvents(){try{return JSON.parse(localStorage.getItem('miHogarEvents')||'[]')}catch(e){return []}}function saveEvents(a){localStorage.setItem('miHogarEvents',JSON.stringify(a))}
-function getReminders(){try{return JSON.parse(localStorage.getItem('miHogarReminders')||'[]')}catch(e){return []}}function saveReminders(a){localStorage.setItem('miHogarReminders',JSON.stringify(a))}
-function renderReminders(){var a=getReminders();$('reminders').innerHTML=a.length?a.map(function(x,i){return '<div class="reminder '+(x.done?'done':'')+'"><input type="checkbox" data-i="'+i+'" '+(x.done?'checked':'')+'><span>'+escapeHtml(x.text)+'</span><button class="secondary" data-del="'+i+'">×</button></div>'}).join():'<div class="muted">Todavía no tienes recordatorios.</div>';Array.prototype.forEach.call($('reminders').querySelectorAll('input'),function(b){b.onchange=function(){var a=getReminders();a[+b.dataset.i].done=b.checked;saveReminders(a);renderReminders()}});Array.prototype.forEach.call($('reminders').querySelectorAll('[data-del]'),function(b){b.onclick=function(){var a=getReminders();a.splice(+b.dataset.del,1);saveReminders(a);renderReminders()}})}
-$('addReminder').onclick=function(){var v=$('reminderText').value.trim();if(!v)return;var a=getReminders();a.push({text:v,done:false});saveReminders(a);$('reminderText').value='';renderReminders()};renderReminders();
 function holidaysForYear(year,cb){var key=currentCountry+'-'+year;if(holidayCache[key]){cb(holidayCache[key]);return}xhr('https://date.nager.at/api/v3/PublicHolidays/'+year+'/'+currentCountry,function(e,t){if(e){cb([]);return}try{var a=JSON.parse(t);holidayCache[key]=a;cb(a)}catch(ex){cb([])}})}
 function loadHolidays(){var country=$('countrySelect').value==='auto'?currentCountry:$('countrySelect').value;currentCountry=country;var y=viewDate.getFullYear();holidaysForYear(y,function(a){holidayCache[country+'-'+y]=a;drawCalendar()});$('holidayStatus').textContent='Festivos públicos de '+country+' · fuente de datos: Nager.Date'}
 $('countrySelect').onchange=function(){if(this.value!=='auto')currentCountry=this.value;loadHolidays()};
