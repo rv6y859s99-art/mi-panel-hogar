@@ -2,9 +2,9 @@ NEXO · Actualización PWA y calendarios externos
 ===============================================
 
 ARCHIVOS DEL PAQUETE
-- index.html: aplicación NEXO con conexión OAuth configurable a Google Calendar y Microsoft Outlook, importación/sincronización de eventos, avisos locales y opción de instalación.
+- index.html: aplicación NEXO con conexión OAuth configurable a Google Calendar y Microsoft Outlook, importación/sincronización de eventos, noticias locales según la ciudad detectada y opción de instalación. No incorpora módulo de notificaciones ni recordatorios.
 - manifest.json: identidad e instalación PWA.
-- service-worker.js: caché básica sin conexión y receptor de notificaciones push.
+- service-worker.js: caché básica para funcionamiento sin conexión.
 - nexo-icon.png, nexo-icon-180.png, nexo-icon-512.png: iconos de NEXO.
 
 INSTALACIÓN EN GITHUB PAGES
@@ -38,9 +38,16 @@ QUÉ HACE LA SINCRONIZACIÓN
 - Las conexiones OAuth y tokens se manejan en el navegador. No introduzcas client secrets ni contraseñas en NEXO.
 - Los eventos locales siguen guardados en el almacenamiento del navegador de ese dispositivo. Para sincronización multiusuario/multidispositivo propia de NEXO hace falta una base de datos y backend.
 
-NOTIFICACIONES
-- Los avisos locales funcionan si el usuario concede permiso y mantiene NEXO abierto/activo; los horarios se revisan cada 20 segundos.
-- El service worker contiene el receptor de eventos Push, pero aún no hay servidor que genere/envíe mensajes push ni base de datos que registre suscripciones. Por eso los avisos garantizados con NEXO cerrado siguen pendientes de backend.
+
+NOTICIAS LOCALES
+- La ciudad se detecta con la ubicación del dispositivo cuando el usuario la autoriza; se convierte la coordenada a ciudad mediante el servicio de reverse geocoding de BigDataCloud.
+- Si no se concede ubicación, NEXO intenta usar la ciudad aproximada de la conexión a internet. Esa ubicación por IP puede no ser tan precisa.
+- Si no se detecta ninguna ciudad, NEXO no sustituye la ubicación por Bogotá: muestra un mensaje de detección.
+- Los titulares se consultan con Google News RSS usando la ciudad detectada. Se usa rss2json como primera vía y AllOrigins como alternativa para obtener el RSS. La disponibilidad de estos servicios externos puede variar.
+
+NOTIFICACIONES Y RECORDATORIOS
+- Se retiraron del calendario por decisión de diseño. No aparece un módulo de notificaciones ni se programan avisos locales.
+- La sincronización de Google Calendar y Outlook se mantiene disponible de forma independiente.
 
 APP STORE / GOOGLE PLAY
 - El paquete deja NEXO preparado como PWA instalable (manifest, iconos, service worker y modo standalone).
