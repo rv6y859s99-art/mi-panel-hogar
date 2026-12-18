@@ -45,14 +45,50 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
 <div class="weather-main"><div class="weather-emoji" id="weatherIcon">🌤️</div><div><div class="temp" id="temp">--°</div><div class="condition" id="condition">Consultando condiciones…</div><div class="muted" id="weatherPlace">Buscando ubicación</div></div></div>
 <div class="weather-details"><div class="metric"><span>Sensación</span><b id="feels">--°</b></div><div class="metric"><span>Humedad</span><b id="humidity">--%</b></div><div class="metric"><span>Viento</span><b id="wind">-- km/h</b></div><div class="metric"><span>Lluvia próxima hora</span><b id="rain">--%</b></div></div>
 <div class="updated" id="weatherUpdated">El pronóstico se actualizará automáticamente.</div>
-  <div class="weather-details" style="margin-top:14px">
-  <div class="metric">
-    <span>🌅 Amanecer</span>
-    <b id="sunrise">--:--</b>
+  <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)">
+  <div class="section-head">
+    <div class="eyebrow">Trayectoria solar</div>
+    <span class="muted" id="solarStatus">Luz del día</span>
   </div>
-  <div class="metric">
-    <span>🌇 Atardecer</span>
-    <b id="sunset">--:--</b>
+
+  <div style="width:100%;margin-top:8px">
+    <svg viewBox="0 0 320 145" width="100%" style="display:block;overflow:visible">
+      <path d="M24 108 Q160 -65 296 108"
+        fill="none" stroke="currentColor" stroke-opacity=".12"
+        stroke-width="8" stroke-linecap="round"/>
+
+      <path d="M24 108 Q160 -65 296 108"
+        fill="none" stroke="#D69B45"
+        stroke-width="2" stroke-linecap="round"/>
+
+      <path d="M12 108 H308"
+        stroke="currentColor" stroke-opacity=".3"
+        stroke-width="1" stroke-dasharray="3 4"/>
+
+      <circle id="sunPosition" cx="24" cy="108" r="8"
+        fill="#E9AC43" stroke="#FFF" stroke-width="2"
+        style="transition: cx 1s ease, cy 1s ease"/>
+      <text x="160" y="126" text-anchor="middle"
+        font-size="10" fill="currentColor" opacity=".65">Horizonte</text>
+    </svg>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px">
+    <div style="display:flex;align-items:center;gap:7px">
+      <icon name="sunrise" color="secondary" size="lg"/>
+      <div>
+        <div class="muted" style="font-size:11px">Amanecer</div>
+        <b id="sunrise">--:--</b>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:7px;text-align:right">
+      <div>
+        <div class="muted" style="font-size:11px">Atardecer</div>
+        <b id="sunset">--:--</b>
+      </div>
+      <icon name="sunset" color="secondary" size="lg"/>
+    </div>
   </div>
 </div>
 <div class="notice">El fondo y la ilustración cambian según la hora local y las condiciones meteorológicas. Se usan animaciones ligeras y fondos de respaldo.</div>
@@ -88,7 +124,35 @@ function pad(n){return n<10?'0'+n:n}function iso(d){return d.getFullYear()+'-'+p
 function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function setStatus(t){$('status').textContent='● '+t}
 function dayPeriod(h){if(h>=5&&h<7)return ['Amanecer','dawn'];if(h>=7&&h<12)return ['Mañana','morning'];if(h>=12&&h<17)return ['Tarde','afternoon'];if(h>=17&&h<19)return ['Anochecer','dusk'];return ['Noche','night']}
+function updateSolar(hour,minute){
+  var sunrise=$('sunrise').textContent;
+  var sunset=$('sunset').textContent;
+  if(sunrise==='--:--'||sunset==='--:--')return;
+
+  var start=Number(sunrise.substring(0,2))*60+Number(sunrise.substring(3,5));
+  var end=Number(sunset.substring(0,2))*60+Number(sunset.substring(3,5));
+  var current=hour*60+minute;
+  var progress=(current-start)/(end-start);
+  var sun=$('sunPosition');
+  var status=$('solarStatus');
+
+  if(progress<0||progress>1){
+    var x=progress<0?24:296;
+    sun.setAttribute('cx',x);
+    sun.setAttribute('cy',116);
+    status.textContent='Noche';
+    return;
+  }
+
+  var x=24+272*progress;
+  var y=108-346*progress*(1-progress);
+
+  sun.setAttribute('cx',x);
+  sun.setAttribute('cy',y);
+  status.textContent=progress<0.45?'Mañana':progress<0.55?'Mediodía':'Tarde';
+}
 function tick(){var d=new Date(),parts=new Intl.DateTimeFormat('es-CO',{timeZone:activeTimezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d),vals={},dateText=new Intl.DateTimeFormat('es-CO',{timeZone:activeTimezone,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);parts.forEach(function(x){vals[x.type]=x.value});var hh=Number(vals.hour||d.getHours()),p=dayPeriod(hh);$('clock').textContent=(vals.hour||pad(hh))+':'+(vals.minute||pad(d.getMinutes()));$('date').textContent=dateText.replace(/^./,function(x){return x.toUpperCase()});$('daypart').textContent=p[0]+' · zona horaria: '+activeTimezone;document.body.className=p[1]+(document.body.className.indexOf('weather-')>=0?' '+document.body.className.split(' ').filter(function(x){return x.indexOf('weather-')===0}).join(' '):'')}
+  updateSolar(hh,Number(vals.minute||d.getMinutes()));
 tick();setInterval(tick,15000);
 function xhr(url,cb){var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=15000;x.onreadystatechange=function(){if(x.readyState===4){if(x.status>=200&&x.status<300)cb(null,x.responseText);else cb(new Error('HTTP '+x.status))}};x.onerror=function(){cb(new Error('Conexión'))};x.ontimeout=function(){cb(new Error('Tiempo agotado'))};x.send()}
 function weatherInfo(code){if(code===0)return ['Despejado','☀️','clear'];if(code===1)return ['Mayormente despejado','🌤️','clear'];if(code===2)return ['Pocas nubes / parcialmente nublado','⛅','cloud'];if(code===3)return ['Nublado','☁️','cloud'];if(code===45||code===48)return ['Niebla o bruma','🌫️','fog'];if(code>=51&&code<=55)return ['Llovizna','🌦️','rain'];if(code>=56&&code<=57)return ['Llovizna helada','🌧️','rain'];if(code>=61&&code<=65)return ['Lluvia','🌧️','rain'];if(code>=66&&code<=67)return ['Lluvia helada','🌧️','rain'];if(code>=71&&code<=77)return ['Nieve','❄️','snow'];if(code>=80&&code<=82)return ['Chubascos','🌦️','rain'];if(code>=85&&code<=86)return ['Chubascos de nieve','🌨️','snow'];if(code===96)return ['Tormenta','⛈️','storm'];if(code>=95)return ['Tormenta eléctrica','⛈️','storm'];return ['Condiciones variables','🌥️','cloud']}
