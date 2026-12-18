@@ -247,7 +247,21 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
     </div>
   </div>
 </div>
+<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)">
+  <div class="eyebrow">Pronóstico de las próximas 12 horas</div>
+  <div id="hourly" class="hourly">
+    <div class="muted">Cargando pronóstico...</div>
+  </div>
+</div>
 
+<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)">
+  <div class="eyebrow">Otras ciudades</div>
+  <div class="formrow">
+    <input id="cityInput" placeholder="Escribe una ciudad">
+    <button type="button" id="addCity">Agregar ciudad</button>
+  </div>
+  <div id="cities" class="cities"></div>
+</div>
   </section>
 </div>
 <div class="stack">
