@@ -290,7 +290,59 @@ $('todayButton').onclick=function(){
 function resetForm(){editingId=null;$('eventTitle').value='';$('eventTime').value='';$('eventPlace').value='';$('eventNotes').value='';$('eventType').value='meeting';$('eventDate').value=iso(selectedDate);$('formHint').textContent='Completa este formulario y pulsa Guardar para crear la actividad.'}
 $('cancelEdit').onclick=resetForm;$('saveEvent').onclick=function(){var title=$('eventTitle').value.trim(),date=$('eventDate').value;if(!title||!date){alert('Escribe un título y selecciona una fecha.');return}var a=getEvents(),old=editingId?a.filter(function(x){return x.id===editingId})[0]:null,obj={id:editingId||String(Date.now())+'-'+Math.random().toString(16).slice(2),title:title,date:date,time:$('eventTime').value,type:$('eventType').value,place:$('eventPlace').value.trim(),notes:$('eventNotes').value.trim(),done:old?!!old.done:false};if(editingId){a=a.map(function(x){return x.id===editingId?obj:x})}else a.push(obj);saveEvents(a);selectedDate=new Date(date+'T12:00:00');viewDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);resetForm();drawCalendar()};
 $('eventDate').value=iso(selectedDate);drawCalendar();loadHolidays();
-function loadNews(target,q){var feed='https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=es-419&gl=CO&ceid=CO:es-419';xhr('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed),function(e,t){if(e){$(target).innerHTML='<div class="muted">Noticias no disponibles ahora.</div>';return}try{var a=JSON.parse(t).items||[],html='';a.slice(0,4).forEach(function(n){html+='<div class="newsitem"><a href="'+escapeHtml(n.link)+'" target="_blank" rel="noopener">'+escapeHtml(n.title)+'</a><div class="src">'+escapeHtml(n.author||'Google News')+'</div></div>'});$(target).innerHTML=html||'Sin titulares disponibles'}catch(ex){}})}
+var newsData={};
+
+function renderNewsPage(target){
+  var data=newsData[target];
+  if(!data)return;
+
+  var start=data.page*4;
+  var items=data.items.slice(start,start+4);
+  var total=Math.ceil(data.items.length/4);
+
+  $(target).innerHTML=items.map(function(n){
+    return '<div class="newsitem"><a href="'+escapeHtml(n.link)+'" target="_blank" rel="noopener">'+escapeHtml(n.title)+'</a><div class="src">'+escapeHtml(n.author||'Google News')+'</div></div>';
+  }).join('')||'<div class="muted">Sin titulares disponibles</div>';
+
+  var navId=target+'Nav';
+  var nav=$(navId);
+
+  if(!nav)return;
+
+  nav.innerHTML=total>1?
+    '<div class="news-navigation"><button class="secondary" data-prev>‹ Anterior</button><span class="muted">Página '+(data.page+1)+' de '+total+'</span><button class="secondary" data-next>Siguiente ›</button></div>':
+    '<div class="muted">Página 1 de 1</div>';
+
+  var prev=nav.querySelector('[data-prev]');
+  var next=nav.querySelector('[data-next]');
+
+  if(prev)prev.onclick=function(){
+    data.page=(data.page-1+total)%total;
+    renderNewsPage(target);
+  };
+
+  if(next)next.onclick=function(){
+    data.page=(data.page+1)%total;
+    renderNewsPage(target);
+  };
+}
+
+function loadNews(target,q){
+  var feed='https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=es-419&gl=CO&ceid=CO:es-419';
+
+  xhr('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed),function(e,t){
+    if(e){
+      $(target).innerHTML='<div class="muted">Noticias no disponibles ahora.</div>';
+      return;
+    }
+
+    try{
+      var a=JSON.parse(t).items||[];
+      newsData[target]={items:a,page:0};
+      renderNewsPage(target);
+    }catch(ex){}
+  });
+}
 function refreshNews(){loadNews('newsLocal','Bogotá OR Cundinamarca');loadNews('newsColombia','Colombia noticias');loadNews('newsWorld','noticias internacionales mundo')}refreshNews();setInterval(refreshNews,900000);
 locate();setInterval(function(){if(lat!==null)loadWeather(lat,lon,primaryCity)},1800000);
 })();
