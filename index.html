@@ -111,4 +111,13 @@ function refreshNews(){loadNews('newsLocal','Bogotá OR Cundinamarca');loadNews(
 locate();setInterval(function(){if(lat!==null)loadWeather(lat,lon,primaryCity)},1800000);
 })();
 </script>
-</body></html>
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/mi-panel-hogar/service-worker.js")
+        .catch(error => console.error("Error al registrar NEXO:", error));
+    });
+  }
+</script>
+</body>
+</html>
