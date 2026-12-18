@@ -224,17 +224,34 @@ function detectCountry(){xhr('https://ipwho.is/',function(err,txt){if(err)return
 var cityList=JSON.parse(localStorage.getItem('nexoCities')||'[]');
 function renderCities(){
   localStorage.setItem('nexoCities',JSON.stringify(cityList));
+
   $('cities').innerHTML=cityList.map(function(c,i){
-    return '<div class="citychip">'+escapeHtml(c.name)+' · '+Math.round(c.temp)+'° '+c.icon+' <button data-city="'+i+'" title="Eliminar">×</button></div>'
+    return '<div class="citychip" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><div>'+escapeHtml(c.name)+'</div><div class="muted" style="font-size:12px" data-city-time="'+i+'">--:--</div></div><div style="white-space:nowrap"><b>'+Math.round(c.temp)+'°</b> '+c.icon+' <button data-city="'+i+'" title="Eliminar">×</button></div></div>'
   }).join('');
+
   Array.prototype.forEach.call($('cities').querySelectorAll('button'),function(b){
     b.onclick=function(){
       cityList.splice(+b.dataset.city,1);
       renderCities()
     }
-  })
-}$('addCity').onclick=function(){var name=$('cityInput').value.trim();if(!name)return;xhr('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(name)+'&count=1&language=es&format=json',function(e,t){if(e)return;try{var r=JSON.parse(t).results;if(!r||!r.length){alert('No encontramos esa ciudad.');return}var c=r[0];xhr('https://api.open-meteo.com/v1/forecast?latitude='+c.latitude+'&longitude='+c.longitude+'&current=temperature_2m,weather_code&timezone=auto',function(er,tt){if(er)return;var w=JSON.parse(tt).current,inf=weatherInfo(w.weather_code);cityList.push({name:c.name+', '+(c.country||''),temp:w.temperature_2m,icon:inf[1]});renderCities()})}catch(ex){}});$('cityInput').value=''};
+  });
+
+  cityList.forEach(function(c,i){
+    if(!c.timezone)return;
+    var time=new Intl.DateTimeFormat('es-CO',{
+      timeZone:c.timezone,
+      hour:'2-digit',
+      minute:'2-digit',
+      hourCycle:'h23'
+    }).format(new Date());
+
+    var el=$('cities').querySelector('[data-city-time="'+i+'"]');
+    if(el)el.textContent='Hora local · '+time;
+  });
+}
+}$('addCity').onclick=function(){var name=$('cityInput').value.trim();if(!name)return;xhr('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(name)+'&count=1&language=es&format=json',function(e,t){if(e)return;try{var r=JSON.parse(t).results;if(!r||!r.length){alert('No encontramos esa ciudad.');return}var c=r[0];xhr('https://api.open-meteo.com/v1/forecast?latitude='+c.latitude+'&longitude='+c.longitude+'&current=temperature_2m,weather_code&timezone=auto',function(er,tt){if(er)return;var data=JSON.parse(tt),w=data.current,inf=weatherInfo(w.weather_code,data.current.is_day===1);cityList.push({name:c.name+', '+(c.country||''),temp:w.temperature_2m,icon:inf[1],timezone:data.timezone});renderCities()})}catch(ex){}});$('cityInput').value=''};
 renderCities();
+setInterval(renderCities,60000);
 function getEvents(){try{return JSON.parse(localStorage.getItem('miHogarEvents')||'[]')}catch(e){return []}}function saveEvents(a){localStorage.setItem('miHogarEvents',JSON.stringify(a))}
 function getReminders(){try{return JSON.parse(localStorage.getItem('miHogarReminders')||'[]')}catch(e){return []}}function saveReminders(a){localStorage.setItem('miHogarReminders',JSON.stringify(a))}
 function renderReminders(){var a=getReminders();$('reminders').innerHTML=a.length?a.map(function(x,i){return '<div class="reminder '+(x.done?'done':'')+'"><input type="checkbox" data-i="'+i+'" '+(x.done?'checked':'')+'><span>'+escapeHtml(x.text)+'</span><button class="secondary" data-del="'+i+'">×</button></div>'}).join():'<div class="muted">Todavía no tienes recordatorios.</div>';Array.prototype.forEach.call($('reminders').querySelectorAll('input'),function(b){b.onchange=function(){var a=getReminders();a[+b.dataset.i].done=b.checked;saveReminders(a);renderReminders()}});Array.prototype.forEach.call($('reminders').querySelectorAll('[data-del]'),function(b){b.onclick=function(){var a=getReminders();a.splice(+b.dataset.del,1);saveReminders(a);renderReminders()}})}
