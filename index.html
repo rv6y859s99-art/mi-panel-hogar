@@ -247,36 +247,42 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
 <div class="formrow"><button id="saveEvent">Guardar</button><button id="cancelEdit" class="secondary">Cancelar</button></div>
 <div class="muted" id="formHint" style="margin-top:8px">Para crear una actividad, completa este formulario y pulsa Guardar. Para editar, usa el botón Editar de una actividad existente. Lugar y notas son opcionales.</div>
 </div>
-</details></section><section class="card">
+</details></section>
+</div>
+</div>
+
+<section class="card">
   <div class="eyebrow">Noticias · Ubicación automática</div>
 
   <div class="news-section">
-  <div class="news-section-heading">
-    <span class="news-section-number">01</span>
-    <div class="eyebrow" id="newsLocalTitle">Noticias locales</div>
+    <div class="news-section-heading">
+      <span class="news-section-number">01</span>
+      <div class="eyebrow" id="newsLocalTitle">Noticias locales</div>
+    </div>
+    <div id="newsLocal" class="muted">Detectando ubicación...</div>
+    <div id="newsLocalNav"></div>
   </div>
-  <div id="newsLocal" class="muted">Detectando ubicación...</div>
-  <div id="newsLocalNav"></div>
-</div>
 
-<div class="news-section">
-  <div class="news-section-heading">
-    <span class="news-section-number">02</span>
-    <div class="eyebrow" id="newsColombiaTitle">Noticias nacionales</div>
+  <div class="news-section">
+    <div class="news-section-heading">
+      <span class="news-section-number">02</span>
+      <div class="eyebrow" id="newsColombiaTitle">Noticias nacionales</div>
+    </div>
+    <div id="newsColombia" class="muted">Cargando titulares…</div>
+    <div id="newsColombiaNav"></div>
   </div>
-  <div id="newsColombia" class="muted">Cargando titulares…</div>
-  <div id="newsColombiaNav"></div>
-</div>
 
-<div class="news-section">
-  <div class="news-section-heading">
-    <span class="news-section-number">03</span>
-    <div class="eyebrow">Internacionales</div>
+  <div class="news-section">
+    <div class="news-section-heading">
+      <span class="news-section-number">03</span>
+      <div class="eyebrow">Internacionales</div>
+    </div>
+    <div id="newsWorld" class="muted">Cargando titulares…</div>
+    <div id="newsWorldNav"></div>
   </div>
-  <div id="newsWorld" class="muted">Cargando titulares…</div>
-  <div id="newsWorldNav"></div>
-</div>
-</section></div></div><footer class="foot">MI HOGAR · DATOS ACTUALIZADOS CUANDO HAY CONEXIÓN · VERSIÓN 2</footer>
+</section>
+
+<footer class="foot">MI HOGAR · DATOS ACTUALIZADOS CUANDO HAY CONEXIÓN · VERSIÓN 2</footer>
 </div>
 <script>
 (function(){
