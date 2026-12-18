@@ -605,7 +605,7 @@ function drawCalendar(){var y=viewDate.getFullYear(),m=viewDate.getMonth(),first
 function eventKind(x){return x.type==='task'?'task':x.type==='meeting'?'meeting':'appointment'}
 function eventLabel(x){var k=eventKind(x);return k==='meeting'?'Reunión':k==='task'?'Pendiente':'Cita'}
 function eventIcon(x){var k=eventKind(x);return k==='meeting'?'👥':k==='task'?'☑️':'📅'}
-function renderDay(){var date=iso(selectedDate);$('selectedDateLabel').textContent='Agenda · '+selectedDate.getDate()+' '+months[selectedDate.getMonth()];var hol=holidaysInView().filter(function(x){return x.date===date}),ev=getEvents().filter(function(x){return x.date===date}).sort(function(a,b){return (a.time||'').localeCompare(b.time||'')}),html='';hol.forEach(function(h){html+='<div class="event holiday"><div><b>🎉 '+escapeHtml(h.localName||h.name)+'</b><div class="meta">Festivo · '+escapeHtml(h.name)+'</div></div></div>'});ev.forEach(function(x){var k=eventKind(x);html+='<div class="event" style="border-left-color:'+(k==='task'?'var(--task)':k==='meeting'?'#a78bfa':'var(--event)')+'"><div style="min-width:0"><b class="event-title '+(x.done?'done':'')+'">'+eventIcon(x)+' '+escapeHtml(x.title)+'</b><div class="meta">'+eventLabel(x)+' · '+(x.time?escapeHtml(x.time):'Todo el día')+(x.place?' · '+escapeHtml(x.place):'')+(x.done?' · Completado':'')+(x.sourceProvider?' · '+(x.sourceProvider==='google'?'Google Calendar':'Outlook Calendar'):'')+'</div>'+(x.notes?'<div class="event-note">'+escapeHtml(x.notes)+'</div>':'')+'</div><div class="event-actions">'+(k==='task'?'<button class="secondary" data-done="'+x.id+'">'+(x.done?'↶':'✓')+'</button>':'')+'<button class="secondary" data-edit="'+x.id+'" '+(x.googleReadOnly?'disabled title="Este evento especial se gestiona desde Google Calendar"':'')+'>Editar</button><button class="danger" data-delete="'+x.id+'" '+(x.googleReadOnly?'disabled title="Este evento especial se gestiona desde Google Calendar"':'')+'>×</button></div>'+(x.googleReadOnly?'<div class="meta">Evento especial de Google: se muestra en NEXO, pero se administra desde Google Calendar.</div>':'')+'</div>'});$('eventList').innerHTML=html||'<div class="muted">No hay reuniones, citas, pendientes ni festivos para esta fecha.</div>';Array.prototype.forEach.call($('eventList').querySelectorAll('[data-edit]'),function(b){b.onclick=function(){var x=getEvents().filter(function(q){return q.id===b.dataset.edit})[0];if(x){editingId=x.id;$('eventTitle').value=x.title;$('eventDate').value=x.date;$('eventTime').value=x.time||'';$('eventType').value=eventKind(x);$('eventPlace').value=x.place||'';$('eventNotes').value=x.notes||'';$('formHint').textContent='Editando: '+x.title;$('eventEditor').open=true;document.getElementById('eventTitle').scrollIntoView({behavior:'smooth',block:'center'})}}});Array.prototype.forEach.call($('eventList').querySelectorAll('[data-delete]'),function(b){b.onclick=function(){if(confirm('¿Eliminar este elemento del calendario?')){saveEvents(getEvents().filter(function(x){return x.id!==b.dataset.delete}));drawCalendar()}}});Array.prototype.forEach.call($('eventList').querySelectorAll('[data-done]'),function(b){b.onclick=function(){var a=getEvents();a=a.map(function(x){if(x.id===b.dataset.done)x.done=!x.done;return x});saveEvents(a);drawCalendar()}});renderUpcoming()}
+function renderDay(){var date=iso(selectedDate);$('selectedDateLabel').textContent='Agenda · '+selectedDate.getDate()+' '+months[selectedDate.getMonth()];var hol=holidaysInView().filter(function(x){return x.date===date}),ev=getEvents().filter(function(x){return x.date===date}).sort(function(a,b){return (a.time||'').localeCompare(b.time||'')}),html='';hol.forEach(function(h){html+='<div class="event holiday"><div><b>🎉 '+escapeHtml(h.localName||h.name)+'</b><div class="meta">Festivo · '+escapeHtml(h.name)+'</div></div></div>'});ev.forEach(function(x){var k=eventKind(x);html+='<div class="event" style="border-left-color:'+(k==='task'?'var(--task)':k==='meeting'?'#a78bfa':'var(--event)')+'"><div style="min-width:0"><b class="event-title '+(x.done?'done':'')+'">'+eventIcon(x)+' '+escapeHtml(x.title)+'</b><div class="meta">'+eventLabel(x)+' · '+(x.time?escapeHtml(x.time):'Todo el día')+(x.place?' · '+escapeHtml(x.place):'')+(x.done?' · Completado':'')+(x.sourceProvider?' · '+(x.sourceProvider==='google'?'Google Calendar':'Outlook Calendar')+(x.googleCalendarName?' · '+escapeHtml(x.googleCalendarName):''):'')+'</div>'+(x.notes?'<div class="event-note">'+escapeHtml(x.notes)+'</div>':'')+'</div><div class="event-actions">'+(k==='task'?'<button class="secondary" data-done="'+x.id+'">'+(x.done?'↶':'✓')+'</button>':'')+'<button class="secondary" data-edit="'+x.id+'" '+(x.googleReadOnly?'disabled title="Este evento especial se gestiona desde Google Calendar"':'')+'>Editar</button><button class="danger" data-delete="'+x.id+'" '+(x.googleReadOnly?'disabled title="Este evento especial se gestiona desde Google Calendar"':'')+'>×</button></div>'+(x.googleReadOnly?'<div class="meta">Evento especial de Google: se muestra en NEXO, pero se administra desde Google Calendar.</div>':'')+'</div>'});$('eventList').innerHTML=html||'<div class="muted">No hay reuniones, citas, pendientes ni festivos para esta fecha.</div>';Array.prototype.forEach.call($('eventList').querySelectorAll('[data-edit]'),function(b){b.onclick=function(){var x=getEvents().filter(function(q){return q.id===b.dataset.edit})[0];if(x){editingId=x.id;$('eventTitle').value=x.title;$('eventDate').value=x.date;$('eventTime').value=x.time||'';$('eventType').value=eventKind(x);$('eventPlace').value=x.place||'';$('eventNotes').value=x.notes||'';$('formHint').textContent='Editando: '+x.title;$('eventEditor').open=true;document.getElementById('eventTitle').scrollIntoView({behavior:'smooth',block:'center'})}}});Array.prototype.forEach.call($('eventList').querySelectorAll('[data-delete]'),function(b){b.onclick=function(){if(confirm('¿Eliminar este elemento del calendario?')){saveEvents(getEvents().filter(function(x){return x.id!==b.dataset.delete}));drawCalendar()}}});Array.prototype.forEach.call($('eventList').querySelectorAll('[data-done]'),function(b){b.onclick=function(){var a=getEvents();a=a.map(function(x){if(x.id===b.dataset.done)x.done=!x.done;return x});saveEvents(a);drawCalendar()}});renderUpcoming()}
 function renderUpcoming(){var today=iso(new Date()),end=new Date();end.setDate(end.getDate()+14);var limit=iso(end),a=getEvents().filter(function(x){return x.date>=today&&x.date<=limit}).sort(function(x,y){return x.date.localeCompare(y.date)||(x.time||'').localeCompare(y.time||'')});$('upcomingList').innerHTML=a.length?a.map(function(x){return '<div class="event" style="border-left-color:'+(eventKind(x)==='task'?'var(--task)':eventKind(x)==='meeting'?'#a78bfa':'var(--event)')+'"><div><b class="event-title '+(x.done?'done':'')+'">'+eventIcon(x)+' '+escapeHtml(x.title)+'</b><div class="meta">'+escapeHtml(x.date)+(x.time?' · '+escapeHtml(x.time):' · Todo el día')+' · '+eventLabel(x)+(x.place?' · '+escapeHtml(x.place):'')+(x.sourceProvider?' · '+(x.sourceProvider==='google'?'Google Calendar':'Outlook Calendar'):'')+'</div></div><button class="secondary" data-jump="'+x.date+'">Ver</button></div>'}).join(''):'<div class="agenda-empty muted">No tienes elementos programados para los próximos 14 días.</div>';Array.prototype.forEach.call($('upcomingList').querySelectorAll('[data-jump]'),function(b){b.onclick=function(){selectedDate=new Date(b.dataset.jump+'T12:00:00');viewDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);drawCalendar()}})}
 $('prevMonth').onclick=function(){viewDate.setMonth(viewDate.getMonth()-1);drawCalendar();loadHolidays()};$('nextMonth').onclick=function(){viewDate.setMonth(viewDate.getMonth()+1);drawCalendar();loadHolidays()};
 $('todayButton').onclick=function(){
@@ -617,12 +617,12 @@ $('todayButton').onclick=function(){
   loadHolidays();
 };
 function resetForm(){editingId=null;$('eventTitle').value='';$('eventTime').value='';$('eventPlace').value='';$('eventNotes').value='';$('eventType').value='meeting';$('eventDate').value=iso(selectedDate);$('formHint').textContent='Completa este formulario y pulsa Guardar para crear la actividad.';$('eventEditor').open=false}
-$('cancelEdit').onclick=resetForm;$('saveEvent').onclick=function(){var title=$('eventTitle').value.trim(),date=$('eventDate').value;if(!title||!date){alert('Escribe un título y selecciona una fecha.');return}var a=getEvents(),old=editingId?a.filter(function(x){return x.id===editingId})[0]:null,obj={id:editingId||String(Date.now())+'-'+Math.random().toString(16).slice(2),title:title,date:date,time:$('eventTime').value,type:$('eventType').value,place:$('eventPlace').value.trim(),notes:$('eventNotes').value.trim(),done:old?!!old.done:false,googleId:old?old.googleId||null:null,outlookId:old?old.outlookId||null:null,sourceProvider:old?old.sourceProvider||null:null,sourceId:old?old.sourceId||null:null,googleEventType:old?old.googleEventType||'default':'default',googleReadOnly:old?!!old.googleReadOnly:false};if(editingId){a=a.map(function(x){return x.id===editingId?obj:x})}else a.push(obj);saveEvents(a);selectedDate=new Date(date+'T12:00:00');viewDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);resetForm();drawCalendar()};
+$('cancelEdit').onclick=resetForm;$('saveEvent').onclick=function(){var title=$('eventTitle').value.trim(),date=$('eventDate').value;if(!title||!date){alert('Escribe un título y selecciona una fecha.');return}var a=getEvents(),old=editingId?a.filter(function(x){return x.id===editingId})[0]:null,obj={id:editingId||String(Date.now())+'-'+Math.random().toString(16).slice(2),title:title,date:date,time:$('eventTime').value,type:$('eventType').value,place:$('eventPlace').value.trim(),notes:$('eventNotes').value.trim(),done:old?!!old.done:false,googleId:old?old.googleId||null:null,googleCalendarId:old?old.googleCalendarId||null:null,googleCalendarName:old?old.googleCalendarName||null:null,googleCalendarWritable:old?!!old.googleCalendarWritable:false,outlookId:old?old.outlookId||null:null,sourceProvider:old?old.sourceProvider||null:null,sourceId:old?old.sourceId||null:null,googleEventType:old?old.googleEventType||'default':'default',googleReadOnly:old?!!old.googleReadOnly:false};if(editingId){a=a.map(function(x){return x.id===editingId?obj:x})}else a.push(obj);saveEvents(a);selectedDate=new Date(date+'T12:00:00');viewDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);resetForm();drawCalendar()};
 $('eventDate').value=iso(selectedDate);drawCalendar();loadHolidays();
 
 /* NEXO: sincronización con calendarios externos */
 var googleAccessToken=null,googleTokenExpires=0,microsoftAccessToken=null,microsoftTokenExpires=0,installPromptEvent=null;
-var GOOGLE_SCOPE='https://www.googleapis.com/auth/calendar.events';
+var GOOGLE_SCOPE='https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly';
 var MS_SCOPE='User.Read Calendars.ReadWrite';
 function integrationStatus(message){var el=$('calendarSyncStatus');if(el)el.textContent=message;}
 function loadCalendarConfig(){
@@ -658,31 +658,35 @@ function outlookPayload(event){
   else{payload.start={dateTime:event.date+'T00:00:00',timeZone:'UTC'};payload.end={dateTime:addOneDay(event.date)+'T00:00:00',timeZone:'UTC'};payload.isAllDay=true}
   return payload;
 }
-function upsertExternalEvent(provider,item){
-  var start=provider==='google'?item.start||{}:item.start||{};
-  var raw= start.dateTime || start.date || '';
-  if(!raw)return false;
+function upsertExternalEvent(provider,item,calendarMeta){
+  var start=item.start||{},raw=start.dateTime||start.date||'';
+  if(!raw||item.status==='cancelled')return false;
   var eventDate=raw.slice(0,10),eventTime='';
-  if(!(start.date||item.isAllDay)) {
-    if(provider==='outlook') {
+  if(!(start.date||item.isAllDay)){
+    if(provider==='outlook'){
       var cleanUtc=raw.replace(/(\.\d{3})\d+$/,'$1'),utcValue=/(?:Z|[+-]\d{2}:\d{2})$/.test(cleanUtc)?cleanUtc:cleanUtc+'Z',instant=new Date(utcValue);
-      if(!isNaN(instant.getTime())) { var parts=new Intl.DateTimeFormat('en-CA',{timeZone:activeTimezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant),pv={};parts.forEach(function(part){pv[part.type]=part.value});eventDate=pv.year+'-'+pv.month+'-'+pv.day;eventTime=pv.hour+':'+pv.minute; }
+      if(!isNaN(instant.getTime())){var parts=new Intl.DateTimeFormat('en-CA',{timeZone:activeTimezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant),pv={};parts.forEach(function(part){pv[part.type]=part.value});eventDate=pv.year+'-'+pv.month+'-'+pv.day;eventTime=pv.hour+':'+pv.minute;}
       else eventTime=raw.length>=16?raw.slice(11,16):'';
-    } else {
+    }else{
       var googleInstant=new Date(raw);
-      if(!isNaN(googleInstant.getTime())) { var gparts=new Intl.DateTimeFormat('en-CA',{timeZone:activeTimezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(googleInstant),gp={};gparts.forEach(function(part){gp[part.type]=part.value});eventDate=gp.year+'-'+gp.month+'-'+gp.day;eventTime=gp.hour+':'+gp.minute; }
+      if(!isNaN(googleInstant.getTime())){var gparts=new Intl.DateTimeFormat('en-CA',{timeZone:activeTimezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(googleInstant),gp={};gparts.forEach(function(part){gp[part.type]=part.value});eventDate=gp.year+'-'+gp.month+'-'+gp.day;eventTime=gp.hour+':'+gp.minute;}
       else eventTime=raw.length>=16?raw.slice(11,16):'';
     }
   }
   var externalId=String(item.id||'');if(!externalId)return false;
-  var list=getEvents();
-  var found=list.find(function(e){return provider==='google'?e.googleId===externalId:e.outlookId===externalId});
+  var list=getEvents(),found=null;
+  if(provider==='google'){
+    var calendarId=calendarMeta&&calendarMeta.id?calendarMeta.id:'primary';
+    found=list.find(function(e){return e.googleId===externalId&&e.googleCalendarId===calendarId;});
+    if(!found&&calendarMeta&&calendarMeta.primary)found=list.find(function(e){return e.googleId===externalId&&!e.googleCalendarId;});
+  }else found=list.find(function(e){return e.outlookId===externalId;});
   var place=provider==='google'?(item.location||''):((item.location&&item.location.displayName)||'');
   var description=provider==='google'?(item.description||''):((item.body&&item.body.content)||'');
-  var title=provider==='google'?(item.summary||'Evento de Google Calendar'):(item.subject||'Evento de Outlook');
-  var attendees=item.attendees||[];
-  var obj={id:found?found.id:(provider==='google'?'g_':'o_')+externalId,title:title,date:eventDate,time:eventTime,type:attendees.length?'meeting':'appointment',place:place,notes:description,done:found?!!found.done:false,googleId:provider==='google'?externalId:(found&&found.googleId||null),outlookId:provider==='outlook'?externalId:(found&&found.outlookId||null),sourceProvider:provider,sourceId:externalId,googleEventType:provider==='google'?(item.eventType||'default'):null,googleReadOnly:provider==='google'&&(item.eventType||'default')!=='default'};
-  if(found){list=list.map(function(e){return e.id===found.id?obj:e})}else list.push(obj);
+  var title=provider==='google'?(item.summary||((item.birthdayProperties&&item.birthdayProperties.type==='birthday')?'Cumpleaños':'Evento de Google Calendar')):(item.subject||'Evento de Outlook');
+  var attendees=item.attendees||[],eventType=provider==='google'?(item.eventType||'default'):'default';
+  var calendarWritable=provider==='google'&&calendarMeta?!!calendarMeta.writable:false;
+  var obj={id:found?found.id:(provider==='google'?'g_':'o_')+externalId+(provider==='google'&&calendarMeta?'_'+btoa(unescape(encodeURIComponent(calendarMeta.id))).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_'):''),title:title,date:eventDate,time:eventTime,type:attendees.length?'meeting':'appointment',place:place,notes:description,done:found?!!found.done:false,googleId:provider==='google'?externalId:(found&&found.googleId||null),googleCalendarId:provider==='google'?(calendarMeta&&calendarMeta.id||'primary'):(found&&found.googleCalendarId||null),googleCalendarName:provider==='google'?(calendarMeta&&calendarMeta.name||'Google Calendar'):(found&&found.googleCalendarName||null),googleCalendarWritable:provider==='google'?calendarWritable:!!(found&&found.googleCalendarWritable),outlookId:provider==='outlook'?externalId:(found&&found.outlookId||null),sourceProvider:provider,sourceId:externalId,googleEventType:eventType,googleReadOnly:provider==='google'&&(eventType!=='default'||!calendarWritable)};
+  if(found){list=list.map(function(e){return e.id===found.id?obj:e;});}else list.push(obj);
   saveEvents(list);return true;
 }
 function googleAuth(callback){
@@ -695,29 +699,57 @@ function googleAuth(callback){
     googleAccessToken=response.access_token;googleTokenExpires=Date.now()+(Number(response.expires_in||3600)*1000);
     callback(googleAccessToken);
   },error_callback:function(error){integrationStatus('No se pudo abrir la autorización de Google: '+(error.message||error.type||'error'))}});
-  tokenClient.requestAccessToken({prompt:''});
+  tokenClient.requestAccessToken({prompt:'consent'});
 }
 async function googleRequest(path,method,body){
   var response=await fetch('https://www.googleapis.com/calendar/v3'+path,{method:method||'GET',headers:{Authorization:'Bearer '+googleAccessToken,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
   if(!response.ok)await providerError(response);return response.status===204?{}:response.json();
 }
-async function importGoogleEvents(){
-  var now=new Date(),from=new Date(now.getTime()-30*86400000),to=new Date(now.getTime()+365*86400000),params=new URLSearchParams({timeMin:from.toISOString(),timeMax:to.toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:'2500'}),path='/calendars/primary/events?'+params.toString(),count=0;
-  while(path){var data=await googleRequest(path,'GET');(data.items||[]).forEach(function(item){if(upsertExternalEvent('google',item))count++});path=data.nextPageToken?'/calendars/primary/events?'+new URLSearchParams({timeMin:from.toISOString(),timeMax:to.toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:'2500',pageToken:data.nextPageToken}).toString():null;}
+async function listGoogleCalendars(){
+  var calendars=[],pageToken=null;
+  do{
+    var params=new URLSearchParams({maxResults:'250',showHidden:'true'});
+    if(pageToken)params.set('pageToken',pageToken);
+    var data=await googleRequest('/users/me/calendarList?'+params.toString(),'GET');
+    (data.items||[]).forEach(function(calendar){
+      if(!calendar.id)return;
+      var role=calendar.accessRole||'reader';
+      if(role==='owner'||role==='writer'||role==='reader')calendars.push({id:calendar.id,name:calendar.summary||calendar.id,primary:!!calendar.primary,writable:role==='owner'||role==='writer',accessRole:role});
+    });
+    pageToken=data.nextPageToken||null;
+  }while(pageToken);
+  return calendars;
+}
+async function importEventsFromGoogleCalendar(calendar,from,to){
+  var count=0,pageToken=null;
+  do{
+    var params=new URLSearchParams({timeMin:from.toISOString(),timeMax:to.toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:'2500'});
+    if(pageToken)params.set('pageToken',pageToken);
+    var path='/calendars/'+encodeURIComponent(calendar.id)+'/events?'+params.toString();
+    var data=await googleRequest(path,'GET');
+    (data.items||[]).forEach(function(item){if(upsertExternalEvent('google',item,calendar))count++;});
+    pageToken=data.nextPageToken||null;
+  }while(pageToken);
   return count;
 }
+async function importGoogleEvents(){
+  var now=new Date(),from=new Date(now.getTime()-30*86400000),to=new Date(now.getTime()+400*86400000);
+  var calendars=await listGoogleCalendars(),count=0;
+  if(!calendars.length)throw new Error('Google no devolvió calendarios con permiso de lectura. Revisa la autorización de la cuenta.');
+  for(var i=0;i<calendars.length;i++)count+=await importEventsFromGoogleCalendar(calendars[i],from,to);
+  return {count:count,calendars:calendars.length};
+}
 async function exportGoogleEvents(){
-  var list=getEvents(),count=0,skipped=0,cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);var cutoffIso=iso(cutoff),limit=new Date();limit.setDate(limit.getDate()+365);var limitIso=iso(limit);
+  var list=getEvents(),count=0,skipped=0,cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);var cutoffIso=iso(cutoff),limit=new Date();limit.setDate(limit.getDate()+400);var limitIso=iso(limit);
   for(var i=0;i<list.length;i++){
     var event=list[i];
     if(event.date<cutoffIso||event.date>limitIso)continue;
     if(event.sourceProvider&&event.sourceProvider!=='google'&&!event.googleId)continue;
-    // Los eventos especiales de Google (cumpleanos, eventos de Gmail, fuera de oficina,
-    // tiempo de concentracion y ubicacion de trabajo) tienen restricciones de edicion.
-    // Se importan y muestran, pero no se reenvian con el formulario generico de NEXO.
-    if(event.sourceProvider==='google'&&(event.googleReadOnly||(event.googleEventType&&event.googleEventType!=='default'))){skipped++;continue;}
-    var path='/calendars/primary/events'+(event.googleId?'/'+encodeURIComponent(event.googleId):''),data=await googleRequest(path,event.googleId?'PATCH':'POST',googlePayload(event));
-    if(data.id&&!event.googleId){event.googleId=data.id;list[i]=event;count++;saveEvents(list);}else if(data.id)count++;
+    if(event.sourceProvider==='google'&&(event.googleReadOnly||event.googleCalendarWritable===false||(event.googleEventType&&event.googleEventType!=='default'))){skipped++;continue;}
+    var calendarId=event.sourceProvider==='google'?(event.googleCalendarId||'primary'):'primary';
+    var path='/calendars/'+encodeURIComponent(calendarId)+'/events'+(event.googleId?'/'+encodeURIComponent(event.googleId):'');
+    var data=await googleRequest(path,event.googleId?'PATCH':'POST',googlePayload(event));
+    if(data.id&&!event.googleId){event.googleId=data.id;event.googleCalendarId=calendarId;event.googleCalendarName=event.sourceProvider==='google'?(event.googleCalendarName||'Google Calendar'):'Mi calendario de Google';event.googleCalendarWritable=true;list[i]=event;count++;saveEvents(list);}else if(data.id)count++;
   }
   saveEvents(list);return {count:count,skipped:skipped};
 }
@@ -726,7 +758,7 @@ async function syncGoogleCalendars(){
   try{
     var imported=await importGoogleEvents(),exportResult=await exportGoogleEvents();
     drawCalendar();
-    integrationStatus('Google Calendar actualizado. Importados/actualizados: '+imported+' · Enviados/actualizados desde NEXO: '+exportResult.count+' · Eventos especiales omitidos (solo lectura): '+exportResult.skipped+'.');
+    integrationStatus('Google Calendar actualizado. Calendarios consultados: '+imported.calendars+' · Importados/actualizados: '+imported.count+' · Enviados/actualizados desde NEXO: '+exportResult.count+' · Eventos especiales o calendarios de solo lectura omitidos: '+exportResult.skipped+'.');
   }
   catch(error){integrationStatus('Error con Google Calendar: '+error.message)}
 }
