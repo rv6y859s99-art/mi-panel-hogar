@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101a2a">
+<meta name="nexo-version" content="1.3.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NEXO">
@@ -367,9 +368,10 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
   <div class="news-section">
     <div class="news-section-heading">
       <span class="news-section-number">01</span>
-      <div class="eyebrow" id="newsLocalTitle">Noticias locales · detectando ubicación</div>
+      <div class="eyebrow" id="newsLocalTitle">Noticias locales</div>
       <button type="button" id="refreshNewsLocation" class="secondary" style="font-size:10px;padding:6px 8px">Actualizar ubicación</button>
     </div>
+    <div class="muted" id="newsLocalCoverage" style="margin:-3px 0 8px">Noticias de la ciudad donde te encuentres.</div>
     <div id="newsLocal" class="muted">Detectando ubicación...</div>
     <div id="newsLocalNav"></div>
   </div>
@@ -518,7 +520,8 @@ $('refreshNewsLocation').onclick=function(){if($('newsLocal'))$('newsLocal').inn
     newsRegion=String(region||'').trim();
     newsLocationSource=source||'ip';
     newsLocationReady=true;
-    if($('newsLocalTitle'))$('newsLocalTitle').textContent='Noticias locales · '+newsCity+(newsLocationSource==='ip'?' (ubicación aproximada)':'');
+    if($('newsLocalTitle'))$('newsLocalTitle').textContent='Noticias locales';
+    if($('newsLocalCoverage'))$('newsLocalCoverage').textContent='Cobertura actualizada según la ubicación del dispositivo.'+(newsLocationSource==='ip'?' Ubicación aproximada.':'');
     if(changed)refreshNews();
   }
   function useReverseGeocodeResult(o,source){
@@ -650,7 +653,7 @@ function googlePayload(event){
   return payload;
 }
 function outlookPayload(event){
-  var payload={subject:event.title,body:{contentType:'text',content:event.notes||''},location:{displayName:event.place||''},isReminderOn:false};
+  var payload={subject:event.title,body:{contentType:'text',content:event.notes||''},location:{displayName:event.place||''}};
   if(event.time){var localStart=new Date(event.date+'T'+event.time+':00'),localEnd=new Date(localStart.getTime()+60*60000);payload.start={dateTime:localStart.toISOString().replace(/\.\d{3}Z$/,'Z'),timeZone:'UTC'};payload.end={dateTime:localEnd.toISOString().replace(/\.\d{3}Z$/,'Z'),timeZone:'UTC'};payload.isAllDay=false}
   else{payload.start={dateTime:event.date+'T00:00:00',timeZone:'UTC'};payload.end={dateTime:addOneDay(event.date)+'T00:00:00',timeZone:'UTC'};payload.isAllDay=true}
   return payload;
@@ -873,19 +876,37 @@ if(next)next.onclick=function(){
   startNewsTimer(target);
 };
 }
+function unwrapBingLink(rawLink){
+  var link=String(rawLink||'').trim();
+  try{
+    var parsed=new URL(link);
+    if(parsed.hostname.indexOf('bing.com')>=0&&parsed.pathname.indexOf('apiclick')>=0){
+      var real=parsed.searchParams.get('url');
+      if(real)return real;
+    }
+  }catch(e){}
+  return link;
+}
 function parseRssItems(xmlText){
   var doc=new DOMParser().parseFromString(xmlText,'text/xml');
   if(doc.querySelector('parsererror'))return [];
-  var nodes=doc.querySelectorAll('item, entry');
+  var nodes=doc.querySelectorAll('item, entry'),seen={};
   return Array.prototype.map.call(nodes,function(item){
     var titleNode=item.querySelector('title'),linkNode=item.querySelector('link'),source=item.querySelector('source, author');
     var link=linkNode?(linkNode.textContent||linkNode.getAttribute('href')||''):'';
-    return {title:titleNode?titleNode.textContent:'',link:link,author:source?(source.textContent||'Google News'):'Google News'};
-  }).filter(function(item){return item.title&&/^https?:\/\//i.test(item.link);});
+    link=unwrapBingLink(link);
+    var title=titleNode?(titleNode.textContent||'').trim():'';
+    var author=source?(source.textContent||source.getAttribute('url')||'Noticias'):'Noticias';
+    var pubNode=item.querySelector('pubDate, published, updated'),pubDate=pubNode?pubNode.textContent:'';
+    var key=link||title;
+    if(!title||!/^https?:\/\//i.test(link)||seen[key])return null;
+    seen[key]=true;
+    return {title:title,link:link,author:author,pubDate:pubDate};
+  }).filter(Boolean).sort(function(a,b){return (Date.parse(b.pubDate)||0)-(Date.parse(a.pubDate)||0);});
 }
 function showNewsItems(target,items){
   if(!items.length){
-    $(target).innerHTML='<div class="muted">No encontramos titulares recientes para esta ubicación.</div>';
+    $(target).innerHTML='<div class="muted">No encontramos titulares recientes para esta búsqueda.</div>';
     $(target+'Nav').innerHTML='';
     newsData[target]={items:[],page:0};
     return;
@@ -894,24 +915,28 @@ function showNewsItems(target,items){
   renderNewsPage(target);
   startNewsTimer(target);
 }
+function bingNewsFeed(query,country){
+  var cc=String(country||'CO').toUpperCase();
+  var language=cc==='CO'?'es-CO':cc==='MX'?'es-MX':cc==='ES'?'es-ES':cc==='US'?'es-US':'es';
+  return 'https://www.bing.com/news/search?q='+encodeURIComponent(query)+'&format=rss&cc='+encodeURIComponent(cc)+'&setlang='+encodeURIComponent(language);
+}
 function loadNews(target,q){
   var version=(newsRequestVersions[target]||0)+1;
   newsRequestVersions[target]=version;
-  var country=String(newsCountry||'CO').toUpperCase();
-  var language='es-419';
-  var feed='https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl='+language+'&gl='+encodeURIComponent(country)+'&ceid='+encodeURIComponent(country+':'+language);
+  var feed=bingNewsFeed(q,newsCountry);
   $(target).innerHTML='<div class="muted">Buscando titulares…</div>';
   $(target+'Nav').innerHTML='';
+  var encodedFeed=encodeURIComponent(feed);
   var candidates=[
     {url:'https://proxy.cors.dev/'+feed,kind:'xml'},
-    {url:'https://api.allorigins.win/raw?url='+encodeURIComponent(feed),kind:'xml'},
-    {url:'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(feed),kind:'xml'}
+    {url:'https://api.allorigins.win/raw?url='+encodedFeed,kind:'xml'},
+    {url:'https://api.allorigins.win/get?url='+encodedFeed,kind:'allorigins-json'}
   ];
   function isCurrent(){return newsRequestVersions[target]===version;}
   function tryCandidate(index){
     if(!isCurrent())return;
     if(index>=candidates.length){
-      $(target).innerHTML='<div class="muted">No fue posible cargar noticias ahora. Revisa tu conexión o vuelve a intentarlo más tarde.</div>';
+      $(target).innerHTML='<div class="muted">No fue posible conectar con las fuentes de noticias. Comprueba tu conexión e inténtalo de nuevo más tarde.</div>';
       $(target+'Nav').innerHTML='';
       return;
     }
@@ -919,36 +944,39 @@ function loadNews(target,q){
       if(!isCurrent())return;
       if(!err){
         try{
-          var items=[];
-          if(candidates[index].kind==='json'){
-            var response=JSON.parse(text);
-            items=Array.isArray(response.items)?response.items.map(function(item){return {title:item.title||'',link:item.link||'',author:item.author||item.source||'Google News'}}).filter(function(item){return item.title&&/^https?:\/\//i.test(item.link);}):[];
-          }else items=parseRssItems(text);
-          if(items.length){showNewsItems(target,items);return;}
-        }catch(ex){console.warn('Fuente de noticias no válida para '+target,ex);}
-      }
+          var xmlText=text;
+          if(candidates[index].kind==='allorigins-json'){
+            var wrapper=JSON.parse(text);
+            xmlText=wrapper&&wrapper.contents?wrapper.contents:'';
+          }
+          var items=xmlText?parseRssItems(xmlText):[];
+          if(items.length){showNewsItems(target,items.slice(0,40));return;}
+        }catch(ex){console.warn('Fuente RSS no válida para '+target,ex);}
+      }else{console.warn('No respondió la fuente RSS '+(index+1)+' para '+target,err);}
       tryCandidate(index+1);
     });
   }
   tryCandidate(0);
 }
 function refreshNews(){
-  var nationalQuery=newsCountry==='CO'?'Colombia noticias':newsCountry+' noticias';
+  var countryNames={CO:'Colombia',US:'Estados Unidos',ES:'España',MX:'México',CA:'Canadá',GB:'Reino Unido',BR:'Brasil',AR:'Argentina',CL:'Chile',PE:'Perú',FR:'Francia',DE:'Alemania',IT:'Italia',PT:'Portugal',AU:'Australia',JP:'Japón'};
+  var nationalQuery='noticias '+(countryNames[newsCountry]||newsCountry);
   if(newsLocationReady&&newsCity){
-    var locationLabel='Noticias locales · '+newsCity+(newsLocationSource==='ip'?' (ubicación aproximada)':'');
-    $('newsLocalTitle').textContent=locationLabel;
+    $('newsLocalTitle').textContent='Noticias locales';
+    if($('newsLocalCoverage'))$('newsLocalCoverage').textContent='Noticias de tu ubicación actual.'+(newsLocationSource==='ip'?' Ubicación aproximada.':'');
     var localQuery='"'+newsCity+'" noticias';
-    if(newsRegion)localQuery+=' "'+newsRegion+'"';
-    localQuery+=' when:7d';
+    if(newsRegion)localQuery+=' '+newsRegion;
+    if(newsCountry==='CO')localQuery+=' Colombia';
     loadNews('newsLocal',localQuery);
   }else{
     newsRequestVersions.newsLocal=(newsRequestVersions.newsLocal||0)+1;
-    $('newsLocalTitle').textContent='Noticias locales · detectando ubicación';
-    $('newsLocal').innerHTML='<div class="muted">Permite la ubicación del dispositivo para encontrar noticias de la ciudad donde estés. Si no autorizas GPS, se intentará una ubicación aproximada.</div>';
+    $('newsLocalTitle').textContent='Noticias locales';
+    if($('newsLocalCoverage'))$('newsLocalCoverage').textContent='Esperando la ubicación del dispositivo para elegir la ciudad.';
+    $('newsLocal').innerHTML='<div class="muted">Permite la ubicación del dispositivo. Si no autorizas GPS, intentaremos detectar la ciudad aproximadamente.</div>';
     $('newsLocalNav').innerHTML='';
   }
   loadNews('newsColombia',nationalQuery);
-  loadNews('newsWorld','noticias internacionales mundo');
+  loadNews('newsWorld','noticias internacionales actualidad mundial');
 }
 refreshNews();
 detectCountry();
@@ -960,7 +988,9 @@ locate();setInterval(function(){if(lat!==null)loadWeather(lat,lon,primaryCity)},
   if ("serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", () => {
       const appBase = new URL("./", document.baseURI);
-      navigator.serviceWorker.register(new URL("service-worker.js", appBase).href, { scope: appBase.pathname, updateViaCache: "none" })
+      const swScript = new URL("service-worker.js", appBase);
+      swScript.searchParams.set("v", "1.3.0");
+      navigator.serviceWorker.register(swScript.href, { scope: appBase.pathname, updateViaCache: "none" })
         .then(registration => {
           window.nexoServiceWorkerRegistration = registration;
           registration.update().catch(() => {});
