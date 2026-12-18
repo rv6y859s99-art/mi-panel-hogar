@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101a2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NEXO">
 <title>NEXO · Tu espacio. Todo conectado.</title>
 <style>
 :root{--bg:#0b1422;--panel:rgba(21,34,53,.88);--line:rgba(255,255,255,.11);--text:#f4f7fb;--muted:#a8b8ca;--accent:#8bd4ff;--holiday:#ff8c8c;--event:#74baff;--task:#f3c66d}
@@ -176,23 +179,26 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
 .layout {
   margin-bottom: 22px;
 }
-  .news-section:nth-of-type(2),
-  .news-section:nth-of-type(3){
-    display:block;
-    width:100%;
-    margin-right:0;
-  }
-}
+
+
+.integration-panel{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.integration-panel summary{cursor:pointer;list-style:none;font-weight:650;padding:10px 0}
+.integration-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.integration-actions button{flex:1 1 145px}
+.integration-status{margin-top:9px;padding:9px 11px;border:1px solid #ffffff16;border-radius:10px;background:#ffffff08}
+.source-label{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:6px;background:#ffffff12;color:#c5d8eb;font-size:10px}
+@media(max-width:600px){.topbar{align-items:flex-start;flex-direction:column}.topbar>div:last-child{width:100%;justify-content:space-between}.integration-actions button{flex:1 1 100%}}
 @media(max-width:430px){.card{padding:15px;border-radius:16px}.clock{letter-spacing:-3px}.calendar td{height:47px}.formrow{grid-template-columns:1fr}.weather-emoji{font-size:52px}.temp{font-size:50px}}
 @media(prefers-reduced-motion:no-preference){.weather-emoji{animation:floaty 4s ease-in-out infinite}@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}}
 </style>
-<link rel="icon" type="image/png" href="nexo-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="nexo-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="nexo-icon-180.png">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="./manifest.json">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="night">
 <div class="wrap">
-<header class="topbar"><div class="brand">NEXO <span style="opacity:.5">/ TU ESPACIO. TODO CONECTADO.</span></div><div class="status" id="status">● Panel listo</div></header>
+<header class="topbar"><div class="brand">NEXO <span style="opacity:.5">/ TU ESPACIO. TODO CONECTADO.</span></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end"><div class="status" id="status">● Panel listo</div><button type="button" class="secondary" id="installApp">＋ Instalar NEXO</button></div></header>
 <div class="layout">
 <div class="stack">
 <section class="card clock-card"><div class="eyebrow">Hora local · ubicación del dispositivo</div><div class="clock" id="clock">--:--</div><div class="date" id="date">Consultando fecha…</div><div class="place" id="clockPlace">Detectando ubicación…</div><div class="daypart" id="daypart">Actualización automática de hora y ambiente</div></section>
@@ -289,7 +295,37 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
 <div class="formrow"><button id="saveEvent">Guardar</button><button id="cancelEdit" class="secondary">Cancelar</button></div>
 <div class="muted" id="formHint" style="margin-top:8px">Para crear una actividad, completa este formulario y pulsa Guardar. Para editar, usa el botón Editar de una actividad existente. Lugar y notas son opcionales.</div>
 </div>
-</details></section>
+</details>
+<details id="calendarIntegrations" class="integration-panel">
+  <summary>↔ Conectar Google Calendar y Microsoft Outlook</summary>
+  <div class="muted">Conecta tus cuentas para importar reuniones y citas, y para enviar o actualizar actividades creadas en NEXO. La autorización se realiza directamente con cada proveedor.</div>
+  <div class="formrow full"><input id="googleClientId" type="text" autocomplete="off" placeholder="Google OAuth Client ID (…apps.googleusercontent.com)"></div>
+  <div class="formrow full"><input id="microsoftClientId" type="text" autocomplete="off" placeholder="Microsoft Application (client) ID"></div>
+  <div class="formrow"><input id="microsoftTenant" type="text" value="common" placeholder="Tenant ID o common"><button type="button" class="secondary" id="saveCalendarConfig">Guardar configuración</button></div>
+  <div class="integration-actions">
+    <button type="button" id="googleConnect">Conectar Google</button>
+    <button type="button" id="googleSync" class="secondary">Sincronizar Google</button>
+    <button type="button" id="googleDisconnect" class="secondary">Desconectar Google</button>
+  </div>
+  <div class="integration-actions">
+    <button type="button" id="outlookConnect">Conectar Outlook</button>
+    <button type="button" id="outlookSync" class="secondary">Sincronizar Outlook</button>
+    <button type="button" id="outlookDisconnect" class="secondary">Desconectar Outlook</button>
+  </div>
+  <div id="calendarSyncStatus" class="muted integration-status" aria-live="polite">Aún no hay calendarios externos conectados.</div>
+  <div class="notice">Los identificadores de aplicación son públicos y se configuran en Google Cloud y Microsoft Entra. Los permisos se solicitan en la ventana oficial de cada proveedor. Los eventos y autorizaciones de esta versión se administran desde este navegador; no se almacenan contraseñas.</div>
+</details>
+<details id="notificationSettings" class="integration-panel">
+  <summary>♧ Notificaciones y recordatorios integrados</summary>
+  <div class="muted">NEXO puede avisarte antes de tus reuniones y actividades con hora definida.</div>
+  <div class="formrow">
+    <select id="reminderLead"><option value="5">5 minutos antes</option><option value="10">10 minutos antes</option><option value="15" selected>15 minutos antes</option><option value="30">30 minutos antes</option><option value="60">1 hora antes</option></select>
+    <button type="button" id="enableNotifications">Activar notificaciones</button>
+  </div>
+  <div id="notificationStatus" class="muted integration-status" aria-live="polite">Las notificaciones están desactivadas.</div>
+  <div class="muted" style="margin-top:8px">En esta versión los avisos locales se programan mientras NEXO está abierto o activo. Para notificaciones garantizadas con la aplicación cerrada se requiere un servicio push en un backend.</div>
+</details>
+</section>
   <section class="card nexo-media" style="margin-top:18px">
   <div class="eyebrow">NEXO MEDIA</div>
 
@@ -300,7 +336,7 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
 
     <div style="min-width:0;flex:1">
       <div style="font-size:15px;font-weight:700">Tu música</div>
-      <div class="muted" style="font-size:12px;margin-top:4px">Selecciona tu servicio musical</div>
+      <div class="muted" style="font-size:12px;margin-top:4px">Selecciona tu servicio musical</div><div class="muted" style="font-size:11px;margin-top:5px">Los controles se activarán cuando se conecte una cuenta compatible.</div>
       <div style="display:flex;gap:9px;align-items:center;margin-top:12px">
   <button type="button" disabled aria-label="Anterior" style="font-size:18px;padding:9px 12px;min-width:42px">⏮</button>
   <button type="button" disabled aria-label="Reproducir" style="font-size:20px;padding:9px 12px;min-width:44px">▶</button>
@@ -367,7 +403,7 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
     </div>
 </section>
 
-<footer class="foot">MI HOGAR · DATOS ACTUALIZADOS CUANDO HAY CONEXIÓN · VERSIÓN 2</footer>
+<footer class="foot">NEXO · DATOS ACTUALIZADOS CUANDO HAY CONEXIÓN · © 2026 Todos los derechos reservados.</footer>
 </div>
 <script>
 (function(){
@@ -469,11 +505,28 @@ function weatherInfo(code,isDay){
 function loadWeather(a,b,label){if(a==null||b==null)return;var url='https://api.open-meteo.com/v1/forecast?latitude='+a+'&longitude='+b+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=sunrise,sunset&forecast_days=2&timezone=auto';xhr(url,function(err,txt){if(err){$('condition').textContent='No se pudo consultar el clima';return}try{var o=JSON.parse(txt),c=o.current,info=weatherInfo(c.weather_code,c.is_day===1),h=o.hourly,now=new Date(),start=0;activeTimezone=o.timezone||activeTimezone;
 $('sunrise').textContent=o.daily.sunrise[0].substring(11,16);
 $('sunset').textContent=o.daily.sunset[0].substring(11,16);
-tick();for(var i=0;i<h.time.length;i++){if(new Date(h.time[i])>=now){start=i;break}}$('temp').textContent=Math.round(c.temperature_2m)+'°';$('condition').textContent=info[0];$('weatherIcon').textContent=info[1];$('weatherPlace').textContent=label||primaryCity;$('clockPlace').textContent=label||primaryCity;$('feels').textContent=Math.round(c.apparent_temperature)+'°';$('humidity').textContent=c.relative_humidity_2m+'%';$('wind').textContent=Math.round(c.wind_speed_10m)+' km/h';$('rain').textContent=(h.precipitation_probability[start]||0)+'%';$('weatherUpdated').textContent='Actualizado: '+c.time.replace('T',' ')+' · '+(o.timezone||'hora local');$('forecastLabel').textContent=o.timezone_abbreviation||'Hora local';applyWeatherTheme(info[2]);var html='';for(var j=start;j<Math.min(start+12,h.time.length);j++){var inf=weatherInfo(h.weather_code[j],h.is_day[j]===1),dt=new Date(h.time[j]);html+='<div class="hour"><div class="h">'+pad(dt.getHours())+':00</div><div class="i">'+inf[1]+'</div><div class="t">'+Math.round(h.temperature_2m[j])+'°</div><div class="p">💧 '+(h.precipitation_probability[j]==null?'--':h.precipitation_probability[j])+'%</div></div>'}$('hourly').innerHTML=html||'<div class="muted">Pronóstico horario no disponible.</div>';setStatus('Clima actualizado')}catch(e){$('condition').textContent='No se pudieron interpretar los datos'}})}
+tick();var currentHour=String(c.time||'').slice(0,13);for(var i=0;i<h.time.length;i++){if(String(h.time[i]).slice(0,13)>=currentHour){start=i;break}}$('temp').textContent=Math.round(c.temperature_2m)+'°';$('condition').textContent=info[0];$('weatherIcon').textContent=info[1];$('weatherPlace').textContent=label||primaryCity;$('clockPlace').textContent=label||primaryCity;$('feels').textContent=Math.round(c.apparent_temperature)+'°';$('humidity').textContent=c.relative_humidity_2m+'%';$('wind').textContent=Math.round(c.wind_speed_10m)+' km/h';$('rain').textContent=(h.precipitation_probability[start]==null?'--':h.precipitation_probability[start])+'%';$('weatherUpdated').textContent='Actualizado: '+c.time.replace('T',' ')+' · '+(o.timezone_abbreviation||o.timezone||'hora local');applyWeatherTheme(info[2]);var html='';for(var j=start;j<Math.min(start+12,h.time.length);j++){var inf=weatherInfo(h.weather_code[j],h.is_day[j]===1),hourLabel=String(h.time[j]).slice(11,16);html+='<div class="hour"><div class="h">'+hourLabel+'</div><div class="i">'+inf[1]+'</div><div class="t">'+Math.round(h.temperature_2m[j])+'°</div><div class="p">💧 '+(h.precipitation_probability[j]==null?'--':h.precipitation_probability[j])+'%</div></div>'}$('hourly').innerHTML=html||'<div class="muted">Pronóstico horario no disponible.</div>';setStatus('Clima actualizado')}catch(e){$('condition').textContent='No se pudieron interpretar los datos'}})}
 function usePosition(pos){lat=pos.coords.latitude;lon=pos.coords.longitude;var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'zona horaria del dispositivo';primaryCity='Ubicación actual · '+tz;$('clockPlace').textContent=primaryCity;$('weatherPlace').textContent=primaryCity;loadWeather(lat,lon,primaryCity);detectCountry()}
 function locate(){if(!navigator.geolocation){$('clockPlace').textContent='Activa la ubicación en tu navegador';return}navigator.geolocation.getCurrentPosition(usePosition,function(){$('clockPlace').textContent='Permite la ubicación para usar clima y festivos automáticos';$('weatherPlace').textContent='Ubicación no disponible';setStatus('Falta permiso de ubicación')},{enableHighAccuracy:true,timeout:15000,maximumAge:300000});if(navigator.geolocation.watchPosition){navigator.geolocation.watchPosition(function(p){var moved=lat===null||Math.abs(lat-p.coords.latitude)>.35||Math.abs(lon-p.coords.longitude)>.35;if(moved)usePosition(p)},function(){},{enableHighAccuracy:false,maximumAge:300000,timeout:20000})}}
 $('refreshWeather').onclick=function(){if(lat!==null)loadWeather(lat,lon,primaryCity);else locate()};
-  function detectCountry(){xhr('https://ipwho.is/',function(err,txt){if(err)return;try{var o=JSON.parse(txt);if(o.success&&o.country_code){currentCountry=o.country_code;$('countrySelect').value='auto';loadHolidays();newsCity=o.city||'';newsCountry=o.country_code;newsLocationReady=!!newsCity}}catch(e){}})}var cityList=JSON.parse(localStorage.getItem('nexoCities')||'[]');
+  function detectCountry(){
+    xhr('https://ipwho.is/',function(err,txt){
+      if(err)return;
+      try{
+        var o=JSON.parse(txt);
+        if(o.success&&o.country_code){
+          newsCity=o.city||'';
+          newsCountry=String(o.country_code).toUpperCase();
+          newsLocationReady=!!newsCity;
+          if($('countrySelect').value==='auto'){
+            currentCountry=newsCountry;
+            loadHolidays();
+          }
+          refreshNews();
+        }
+      }catch(e){console.warn('No se pudo detectar el país:',e)}
+    });
+  }var cityList=[];try{var savedCities=JSON.parse(localStorage.getItem('nexoCities')||'[]');if(Array.isArray(savedCities))cityList=savedCities}catch(cityStorageError){console.warn('No se pudieron recuperar las otras ciudades:',cityStorageError)}
 function renderCities(){
   localStorage.setItem('nexoCities',JSON.stringify(cityList));
 
@@ -507,14 +560,14 @@ setInterval(renderCities,60000);
 function getEvents(){try{return JSON.parse(localStorage.getItem('miHogarEvents')||'[]')}catch(e){return []}}function saveEvents(a){localStorage.setItem('miHogarEvents',JSON.stringify(a))}
 function holidaysForYear(year,cb){var key=currentCountry+'-'+year;if(holidayCache[key]){cb(holidayCache[key]);return}xhr('https://date.nager.at/api/v3/PublicHolidays/'+year+'/'+currentCountry,function(e,t){if(e){cb([]);return}try{var a=JSON.parse(t);holidayCache[key]=a;cb(a)}catch(ex){cb([])}})}
 function loadHolidays(){var country=$('countrySelect').value==='auto'?currentCountry:$('countrySelect').value;currentCountry=country;var y=viewDate.getFullYear();holidaysForYear(y,function(a){holidayCache[country+'-'+y]=a;drawCalendar()});$('holidayStatus').textContent='Festivos públicos de '+country+' · fuente de datos: Nager.Date'}
-$('countrySelect').onchange=function(){if(this.value!=='auto')currentCountry=this.value;loadHolidays()};
+$('countrySelect').onchange=function(){currentCountry=this.value==='auto'?(newsCountry||'CO'):this.value;loadHolidays()};
 function holidaysInView(){return holidayCache[currentCountry+'-'+viewDate.getFullYear()]||[]}
 function drawCalendar(){var y=viewDate.getFullYear(),m=viewDate.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,total=new Date(y,m+1,0).getDate(),now=iso(new Date()),sel=iso(selectedDate),hol=holidaysInView(),html='',d=1;$('monthLabel').textContent=months[m].replace(/^./,function(x){return x.toUpperCase()})+' '+y;for(var r=0;r<6;r++){html+='<tr>';for(var c=0;c<7;c++){var n=r*7+c;if(n<first||d>total){html+='<td class="empty"></td>';continue}var date=y+'-'+pad(m+1)+'-'+pad(d),hh=hol.filter(function(x){return x.date===date}),ev=getEvents().filter(function(x){return x.date===date}),cls=[];if(date===now)cls.push('today');if(date===sel)cls.push('selected');if(hh.length)cls.push('holiday');html+='<td class="'+cls.join(' ')+'" data-date="'+date+'">'+d+(hh.length||ev.length?'<div class="dots">'+(hh.length?'<i class="dot h"></i>':'')+(ev.some(function(x){return x.type==='event'||x.type==='appointment'||x.type==='meeting'})?'<i class="dot"></i>':'')+(ev.some(function(x){return x.type==='task'})?'<i class="dot t"></i>':'')+'</div>':'')+'</td>';d++}html+='</tr>';if(d>total)break}$('calendarBody').innerHTML=html;Array.prototype.forEach.call($('calendarBody').querySelectorAll('[data-date]'),function(td){td.onclick=function(){selectedDate=new Date(td.dataset.date+'T12:00:00');$('eventDate').value=td.dataset.date;drawCalendar();renderDay()}});renderDay()}
 function eventKind(x){return x.type==='task'?'task':x.type==='meeting'?'meeting':'appointment'}
 function eventLabel(x){var k=eventKind(x);return k==='meeting'?'Reunión':k==='task'?'Pendiente':'Cita'}
 function eventIcon(x){var k=eventKind(x);return k==='meeting'?'👥':k==='task'?'☑️':'📅'}
-function renderDay(){var date=iso(selectedDate);$('selectedDateLabel').textContent='Agenda · '+selectedDate.getDate()+' '+months[selectedDate.getMonth()];var hol=holidaysInView().filter(function(x){return x.date===date}),ev=getEvents().filter(function(x){return x.date===date}).sort(function(a,b){return (a.time||'').localeCompare(b.time||'')}),html='';hol.forEach(function(h){html+='<div class="event holiday"><div><b>🎉 '+escapeHtml(h.localName||h.name)+'</b><div class="meta">Festivo · '+escapeHtml(h.name)+'</div></div></div>'});ev.forEach(function(x){var k=eventKind(x);html+='<div class="event" style="border-left-color:'+(k==='task'?'var(--task)':k==='meeting'?'#a78bfa':'var(--event)')+'"><div style="min-width:0"><b class="event-title '+(x.done?'done':'')+'">'+eventIcon(x)+' '+escapeHtml(x.title)+'</b><div class="meta">'+eventLabel(x)+' · '+(x.time?escapeHtml(x.time):'Todo el día')+(x.place?' · '+escapeHtml(x.place):'')+(x.done?' · Completado':'')+'</div>'+(x.notes?'<div class="event-note">'+escapeHtml(x.notes)+'</div>':'')+'</div><div class="event-actions">'+(k==='task'?'<button class="secondary" data-done="'+x.id+'">'+(x.done?'↶':'✓')+'</button>':'')+'<button class="secondary" data-edit="'+x.id+'">Editar</button><button class="danger" data-delete="'+x.id+'">×</button></div></div>'});$('eventList').innerHTML=html||'<div class="muted">No hay reuniones, citas, pendientes ni festivos para esta fecha.</div>';Array.prototype.forEach.call($('eventList').querySelectorAll('[data-edit]'),function(b){b.onclick=function(){var x=getEvents().filter(function(q){return q.id===b.dataset.edit})[0];if(x){editingId=x.id;$('eventTitle').value=x.title;$('eventDate').value=x.date;$('eventTime').value=x.time||'';$('eventType').value=eventKind(x);$('eventPlace').value=x.place||'';$('eventNotes').value=x.notes||'';$('formHint').textContent='Editando: '+x.title;document.getElementById('eventTitle').scrollIntoView({behavior:'smooth',block:'center'})}}});Array.prototype.forEach.call($('eventList').querySelectorAll('[data-delete]'),function(b){b.onclick=function(){if(confirm('¿Eliminar este elemento del calendario?')){saveEvents(getEvents().filter(function(x){return x.id!==b.dataset.delete}));drawCalendar()}}});Array.prototype.forEach.call($('eventList').querySelectorAll('[data-done]'),function(b){b.onclick=function(){var a=getEvents();a=a.map(function(x){if(x.id===b.dataset.done)x.done=!x.done;return x});saveEvents(a);drawCalendar()}});renderUpcoming()}
-function renderUpcoming(){var today=iso(new Date()),end=new Date();end.setDate(end.getDate()+14);var limit=iso(end),a=getEvents().filter(function(x){return x.date>=today&&x.date<=limit}).sort(function(x,y){return x.date.localeCompare(y.date)||(x.time||'').localeCompare(y.time||'')});$('upcomingList').innerHTML=a.length?a.map(function(x){return '<div class="event" style="border-left-color:'+(eventKind(x)==='task'?'var(--task)':eventKind(x)==='meeting'?'#a78bfa':'var(--event)')+'"><div><b class="event-title '+(x.done?'done':'')+'">'+eventIcon(x)+' '+escapeHtml(x.title)+'</b><div class="meta">'+escapeHtml(x.date)+(x.time?' · '+escapeHtml(x.time):' · Todo el día')+' · '+eventLabel(x)+(x.place?' · '+escapeHtml(x.place):'')+'</div></div><button class="secondary" data-jump="'+x.date+'">Ver</button></div>'}).join(''):'<div class="agenda-empty muted">No tienes elementos programados para los próximos 14 días.</div>';Array.prototype.forEach.call($('upcomingList').querySelectorAll('[data-jump]'),function(b){b.onclick=function(){selectedDate=new Date(b.dataset.jump+'T12:00:00');viewDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);drawCalendar()}})}
+function renderDay(){var date=iso(selectedDate);$('selectedDateLabel').textContent='Agenda · '+selectedDate.getDate()+' '+months[selectedDate.getMonth()];var hol=holidaysInView().filter(function(x){return x.date===date}),ev=getEvents().filter(function(x){return x.date===date}).sort(function(a,b){return (a.time||'').localeCompare(b.time||'')}),html='';hol.forEach(function(h){html+='<div class="event holiday"><div><b>🎉 '+escapeHtml(h.localName||h.name)+'</b><div class="meta">Festivo · '+escapeHtml(h.name)+'</div></div></div>'});ev.forEach(function(x){var k=eventKind(x);html+='<div class="event" style="border-left-color:'+(k==='task'?'var(--task)':k==='meeting'?'#a78bfa':'var(--event)')+'"><div style="min-width:0"><b class="event-title '+(x.done?'done':'')+'">'+eventIcon(x)+' '+escapeHtml(x.title)+'</b><div class="meta">'+eventLabel(x)+' · '+(x.time?escapeHtml(x.time):'Todo el día')+(x.place?' · '+escapeHtml(x.place):'')+(x.done?' · Completado':'')+(x.sourceProvider?' · '+(x.sourceProvider==='google'?'Google Calendar':'Outlook Calendar'):'')+'</div>'+(x.notes?'<div class="event-note">'+escapeHtml(x.notes)+'</div>':'')+'</div><div class="event-actions">'+(k==='task'?'<button class="secondary" data-done="'+x.id+'">'+(x.done?'↶':'✓')+'</button>':'')+'<button class="secondary" data-edit="'+x.id+'">Editar</button><button class="danger" data-delete="'+x.id+'">×</button></div></div>'});$('eventList').innerHTML=html||'<div class="muted">No hay reuniones, citas, pendientes ni festivos para esta fecha.</div>';Array.prototype.forEach.call($('eventList').querySelectorAll('[data-edit]'),function(b){b.onclick=function(){var x=getEvents().filter(function(q){return q.id===b.dataset.edit})[0];if(x){editingId=x.id;$('eventTitle').value=x.title;$('eventDate').value=x.date;$('eventTime').value=x.time||'';$('eventType').value=eventKind(x);$('eventPlace').value=x.place||'';$('eventNotes').value=x.notes||'';$('formHint').textContent='Editando: '+x.title;$('eventEditor').open=true;document.getElementById('eventTitle').scrollIntoView({behavior:'smooth',block:'center'})}}});Array.prototype.forEach.call($('eventList').querySelectorAll('[data-delete]'),function(b){b.onclick=function(){if(confirm('¿Eliminar este elemento del calendario?')){saveEvents(getEvents().filter(function(x){return x.id!==b.dataset.delete}));drawCalendar()}}});Array.prototype.forEach.call($('eventList').querySelectorAll('[data-done]'),function(b){b.onclick=function(){var a=getEvents();a=a.map(function(x){if(x.id===b.dataset.done)x.done=!x.done;return x});saveEvents(a);drawCalendar()}});renderUpcoming()}
+function renderUpcoming(){var today=iso(new Date()),end=new Date();end.setDate(end.getDate()+14);var limit=iso(end),a=getEvents().filter(function(x){return x.date>=today&&x.date<=limit}).sort(function(x,y){return x.date.localeCompare(y.date)||(x.time||'').localeCompare(y.time||'')});$('upcomingList').innerHTML=a.length?a.map(function(x){return '<div class="event" style="border-left-color:'+(eventKind(x)==='task'?'var(--task)':eventKind(x)==='meeting'?'#a78bfa':'var(--event)')+'"><div><b class="event-title '+(x.done?'done':'')+'">'+eventIcon(x)+' '+escapeHtml(x.title)+'</b><div class="meta">'+escapeHtml(x.date)+(x.time?' · '+escapeHtml(x.time):' · Todo el día')+' · '+eventLabel(x)+(x.place?' · '+escapeHtml(x.place):'')+(x.sourceProvider?' · '+(x.sourceProvider==='google'?'Google Calendar':'Outlook Calendar'):'')+'</div></div><button class="secondary" data-jump="'+x.date+'">Ver</button></div>'}).join(''):'<div class="agenda-empty muted">No tienes elementos programados para los próximos 14 días.</div>';Array.prototype.forEach.call($('upcomingList').querySelectorAll('[data-jump]'),function(b){b.onclick=function(){selectedDate=new Date(b.dataset.jump+'T12:00:00');viewDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);drawCalendar()}})}
 $('prevMonth').onclick=function(){viewDate.setMonth(viewDate.getMonth()-1);drawCalendar();loadHolidays()};$('nextMonth').onclick=function(){viewDate.setMonth(viewDate.getMonth()+1);drawCalendar();loadHolidays()};
 $('todayButton').onclick=function(){
   var today=new Date();
@@ -524,9 +577,213 @@ $('todayButton').onclick=function(){
   drawCalendar();
   loadHolidays();
 };
-function resetForm(){editingId=null;$('eventTitle').value='';$('eventTime').value='';$('eventPlace').value='';$('eventNotes').value='';$('eventType').value='meeting';$('eventDate').value=iso(selectedDate);$('formHint').textContent='Completa este formulario y pulsa Guardar para crear la actividad.'}
-$('cancelEdit').onclick=resetForm;$('saveEvent').onclick=function(){var title=$('eventTitle').value.trim(),date=$('eventDate').value;if(!title||!date){alert('Escribe un título y selecciona una fecha.');return}var a=getEvents(),old=editingId?a.filter(function(x){return x.id===editingId})[0]:null,obj={id:editingId||String(Date.now())+'-'+Math.random().toString(16).slice(2),title:title,date:date,time:$('eventTime').value,type:$('eventType').value,place:$('eventPlace').value.trim(),notes:$('eventNotes').value.trim(),done:old?!!old.done:false};if(editingId){a=a.map(function(x){return x.id===editingId?obj:x})}else a.push(obj);saveEvents(a);selectedDate=new Date(date+'T12:00:00');viewDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);resetForm();drawCalendar()};
+function resetForm(){editingId=null;$('eventTitle').value='';$('eventTime').value='';$('eventPlace').value='';$('eventNotes').value='';$('eventType').value='meeting';$('eventDate').value=iso(selectedDate);$('formHint').textContent='Completa este formulario y pulsa Guardar para crear la actividad.';$('eventEditor').open=false}
+$('cancelEdit').onclick=resetForm;$('saveEvent').onclick=function(){var title=$('eventTitle').value.trim(),date=$('eventDate').value;if(!title||!date){alert('Escribe un título y selecciona una fecha.');return}var a=getEvents(),old=editingId?a.filter(function(x){return x.id===editingId})[0]:null,obj={id:editingId||String(Date.now())+'-'+Math.random().toString(16).slice(2),title:title,date:date,time:$('eventTime').value,type:$('eventType').value,place:$('eventPlace').value.trim(),notes:$('eventNotes').value.trim(),done:old?!!old.done:false,googleId:old?old.googleId||null:null,outlookId:old?old.outlookId||null:null,sourceProvider:old?old.sourceProvider||null:null,sourceId:old?old.sourceId||null:null};if(editingId){a=a.map(function(x){return x.id===editingId?obj:x})}else a.push(obj);saveEvents(a);selectedDate=new Date(date+'T12:00:00');viewDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);resetForm();drawCalendar()};
 $('eventDate').value=iso(selectedDate);drawCalendar();loadHolidays();
+
+/* NEXO: integraciones de calendario y recordatorios */
+var googleAccessToken=null,googleTokenExpires=0,microsoftAccessToken=null,microsoftTokenExpires=0,installPromptEvent=null;
+var GOOGLE_SCOPE='https://www.googleapis.com/auth/calendar.events';
+var MS_SCOPE='User.Read Calendars.ReadWrite';
+function integrationStatus(message){var el=$('calendarSyncStatus');if(el)el.textContent=message;}
+function notificationStatus(message){var el=$('notificationStatus');if(el)el.textContent=message;}
+function loadCalendarConfig(){
+  $('googleClientId').value=localStorage.getItem('nexoGoogleClientId')||'';
+  $('microsoftClientId').value=localStorage.getItem('nexoMicrosoftClientId')||'';
+  $('microsoftTenant').value=localStorage.getItem('nexoMicrosoftTenant')||'common';
+}
+function saveCalendarConfig(){
+  localStorage.setItem('nexoGoogleClientId',$('googleClientId').value.trim());
+  localStorage.setItem('nexoMicrosoftClientId',$('microsoftClientId').value.trim());
+  localStorage.setItem('nexoMicrosoftTenant',$('microsoftTenant').value.trim()||'common');
+  integrationStatus('Configuración guardada en este navegador. Ahora puedes conectar tus cuentas.');
+}
+$('saveCalendarConfig').onclick=saveCalendarConfig;
+loadCalendarConfig();
+function providerError(response){return response.text().then(function(text){var message=text;try{var parsed=JSON.parse(text);message=(parsed.error&&parsed.error.message)||parsed.error_description||parsed.message||text}catch(e){}throw new Error(message||('HTTP '+response.status))})}
+function getLocalDateTime(event){
+  var start=new Date(event.date+'T'+(event.time||'09:00')+':00');
+  var end=new Date(start.getTime()+60*60000);
+  function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00'}
+  return {start:fmt(start),end:fmt(end)};
+}
+function addOneDay(dateString){var d=new Date(dateString+'T12:00:00');d.setDate(d.getDate()+1);return iso(d)}
+function googlePayload(event){
+  var payload={summary:event.title,description:event.notes||'',location:event.place||''};
+  if(event.time){var dt=getLocalDateTime(event);payload.start={dateTime:dt.start,timeZone:activeTimezone};payload.end={dateTime:dt.end,timeZone:activeTimezone}}
+  else{payload.start={date:event.date};payload.end={date:addOneDay(event.date)}}
+  return payload;
+}
+function outlookPayload(event){
+  var payload={subject:event.title,body:{contentType:'text',content:event.notes||''},location:{displayName:event.place||''},isReminderOn:false};
+  if(event.time){var localStart=new Date(event.date+'T'+event.time+':00'),localEnd=new Date(localStart.getTime()+60*60000);payload.start={dateTime:localStart.toISOString().replace(/\.\d{3}Z$/,'Z'),timeZone:'UTC'};payload.end={dateTime:localEnd.toISOString().replace(/\.\d{3}Z$/,'Z'),timeZone:'UTC'};payload.isAllDay=false}
+  else{payload.start={dateTime:event.date+'T00:00:00',timeZone:'UTC'};payload.end={dateTime:addOneDay(event.date)+'T00:00:00',timeZone:'UTC'};payload.isAllDay=true}
+  return payload;
+}
+function upsertExternalEvent(provider,item){
+  var start=provider==='google'?item.start||{}:item.start||{};
+  var raw= start.dateTime || start.date || '';
+  if(!raw)return false;
+  var eventDate=raw.slice(0,10),eventTime='';
+  if(!(start.date||item.isAllDay)) {
+    if(provider==='outlook') {
+      var cleanUtc=raw.replace(/(\.\d{3})\d+$/,'$1'),utcValue=/(?:Z|[+-]\d{2}:\d{2})$/.test(cleanUtc)?cleanUtc:cleanUtc+'Z',instant=new Date(utcValue);
+      if(!isNaN(instant.getTime())) { var parts=new Intl.DateTimeFormat('en-CA',{timeZone:activeTimezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant),pv={};parts.forEach(function(part){pv[part.type]=part.value});eventDate=pv.year+'-'+pv.month+'-'+pv.day;eventTime=pv.hour+':'+pv.minute; }
+      else eventTime=raw.length>=16?raw.slice(11,16):'';
+    } else {
+      var googleInstant=new Date(raw);
+      if(!isNaN(googleInstant.getTime())) { var gparts=new Intl.DateTimeFormat('en-CA',{timeZone:activeTimezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(googleInstant),gp={};gparts.forEach(function(part){gp[part.type]=part.value});eventDate=gp.year+'-'+gp.month+'-'+gp.day;eventTime=gp.hour+':'+gp.minute; }
+      else eventTime=raw.length>=16?raw.slice(11,16):'';
+    }
+  }
+  var externalId=String(item.id||'');if(!externalId)return false;
+  var list=getEvents();
+  var found=list.find(function(e){return provider==='google'?e.googleId===externalId:e.outlookId===externalId});
+  var place=provider==='google'?(item.location||''):((item.location&&item.location.displayName)||'');
+  var description=provider==='google'?(item.description||''):((item.body&&item.body.content)||'');
+  var title=provider==='google'?(item.summary||'Evento de Google Calendar'):(item.subject||'Evento de Outlook');
+  var attendees=item.attendees||[];
+  var obj={id:found?found.id:(provider==='google'?'g_':'o_')+externalId,title:title,date:eventDate,time:eventTime,type:attendees.length?'meeting':'appointment',place:place,notes:description,done:found?!!found.done:false,googleId:provider==='google'?externalId:(found&&found.googleId||null),outlookId:provider==='outlook'?externalId:(found&&found.outlookId||null),sourceProvider:provider,sourceId:externalId};
+  if(found){list=list.map(function(e){return e.id===found.id?obj:e})}else list.push(obj);
+  saveEvents(list);return true;
+}
+function googleAuth(callback){
+  var clientId=$('googleClientId').value.trim();
+  if(!clientId){integrationStatus('Primero guarda tu Google OAuth Client ID.');return}
+  if(!window.google||!google.accounts||!google.accounts.oauth2){integrationStatus('No se pudo cargar Google Identity Services. Comprueba tu conexión e inténtalo de nuevo.');return}
+  if(googleAccessToken&&Date.now()<googleTokenExpires-60000){callback(googleAccessToken);return}
+  var tokenClient=google.accounts.oauth2.initTokenClient({client_id:clientId,scope:GOOGLE_SCOPE,callback:function(response){
+    if(response.error){integrationStatus('Google no autorizó el acceso: '+response.error);return}
+    googleAccessToken=response.access_token;googleTokenExpires=Date.now()+(Number(response.expires_in||3600)*1000);
+    callback(googleAccessToken);
+  },error_callback:function(error){integrationStatus('No se pudo abrir la autorización de Google: '+(error.message||error.type||'error'))}});
+  tokenClient.requestAccessToken({prompt:''});
+}
+async function googleRequest(path,method,body){
+  var response=await fetch('https://www.googleapis.com/calendar/v3'+path,{method:method||'GET',headers:{Authorization:'Bearer '+googleAccessToken,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(!response.ok)await providerError(response);return response.status===204?{}:response.json();
+}
+async function importGoogleEvents(){
+  var now=new Date(),from=new Date(now.getTime()-30*86400000),to=new Date(now.getTime()+365*86400000),params=new URLSearchParams({timeMin:from.toISOString(),timeMax:to.toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:'2500'}),path='/calendars/primary/events?'+params.toString(),count=0;
+  while(path){var data=await googleRequest(path,'GET');(data.items||[]).forEach(function(item){if(upsertExternalEvent('google',item))count++});path=data.nextPageToken?'/calendars/primary/events?'+new URLSearchParams({timeMin:from.toISOString(),timeMax:to.toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:'2500',pageToken:data.nextPageToken}).toString():null;}
+  return count;
+}
+async function exportGoogleEvents(){
+  var list=getEvents(),count=0,cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);var cutoffIso=iso(cutoff),limit=new Date();limit.setDate(limit.getDate()+365);var limitIso=iso(limit);
+  for(var i=0;i<list.length;i++){var event=list[i];if(event.date<cutoffIso||event.date>limitIso)continue;if(event.sourceProvider&&event.sourceProvider!=='google'&&!event.googleId)continue;
+    var path='/calendars/primary/events'+(event.googleId?'/'+encodeURIComponent(event.googleId):''),data=await googleRequest(path,event.googleId?'PATCH':'POST',googlePayload(event));
+    if(data.id&&!event.googleId){event.googleId=data.id;list[i]=event;count++;}else if(data.id)count++;
+  }
+  saveEvents(list);return count;
+}
+async function syncGoogleCalendars(){
+  integrationStatus('Sincronizando Google Calendar…');
+  try{var imported=await importGoogleEvents(),exported=await exportGoogleEvents();drawCalendar();integrationStatus('Google Calendar actualizado. Importados/actualizados: '+imported+' · Enviados/actualizados desde NEXO: '+exported+'.');}
+  catch(error){integrationStatus('Error con Google Calendar: '+error.message)}
+}
+$('googleConnect').onclick=function(){googleAuth(function(){integrationStatus('Google Calendar conectado durante esta sesión. Ya puedes sincronizar.');})};
+$('googleSync').onclick=function(){googleAuth(syncGoogleCalendars)};
+$('googleDisconnect').onclick=function(){if(googleAccessToken&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(googleAccessToken);googleAccessToken=null;googleTokenExpires=0;integrationStatus('Google Calendar desconectado en esta sesión.');};
+
+function randomVerifier(){var bytes=new Uint8Array(64);crypto.getRandomValues(bytes);return Array.from(bytes).map(function(b){return ('0'+b.toString(16)).slice(-2)}).join('')}
+async function pkceChallenge(verifier){var digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));var bytes=new Uint8Array(digest),binary='';bytes.forEach(function(b){binary+=String.fromCharCode(b)});return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function microsoftRedirectUri(){return window.location.origin+window.location.pathname}
+async function startMicrosoftAuth(shouldSync){
+  var clientId=$('microsoftClientId').value.trim(),tenant=$('microsoftTenant').value.trim()||'common';
+  if(!clientId){integrationStatus('Primero guarda tu Microsoft Application (client) ID.');return}
+  if(!window.crypto||!crypto.subtle){integrationStatus('Este navegador no permite la autenticación segura PKCE. Abre NEXO mediante HTTPS.');return}
+  try{
+    var verifier=randomVerifier(),state=randomVerifier().slice(0,32),challenge=await pkceChallenge(verifier);
+    sessionStorage.setItem('nexoMsVerifier',verifier);sessionStorage.setItem('nexoMsState',state);sessionStorage.setItem('nexoMsPendingSync',shouldSync?'1':'0');
+    var url=new URL('https://login.microsoftonline.com/'+encodeURIComponent(tenant)+'/oauth2/v2.0/authorize');
+    url.searchParams.set('client_id',clientId);url.searchParams.set('response_type','code');url.searchParams.set('redirect_uri',microsoftRedirectUri());url.searchParams.set('response_mode','query');url.searchParams.set('scope',MS_SCOPE);url.searchParams.set('state',state);url.searchParams.set('code_challenge',challenge);url.searchParams.set('code_challenge_method','S256');url.searchParams.set('prompt','select_account');
+    window.location.assign(url.toString());
+  }catch(error){integrationStatus('No se pudo iniciar la conexión con Microsoft: '+error.message)}
+}
+async function finishMicrosoftAuth(){
+  var params=new URLSearchParams(window.location.search),code=params.get('code'),error=params.get('error');
+  if(error){integrationStatus('Microsoft no autorizó el acceso: '+(params.get('error_description')||error));history.replaceState({},document.title,microsoftRedirectUri());return}
+  if(!code)return;
+  var state=params.get('state'),expected=sessionStorage.getItem('nexoMsState'),verifier=sessionStorage.getItem('nexoMsVerifier');
+  if(!state||state!==expected||!verifier){integrationStatus('No se pudo validar la respuesta de Microsoft. Vuelve a conectar la cuenta.');history.replaceState({},document.title,microsoftRedirectUri());return}
+  try{
+    var form=new URLSearchParams({client_id:$('microsoftClientId').value.trim(),grant_type:'authorization_code',code:code,redirect_uri:microsoftRedirectUri(),code_verifier:verifier,scope:MS_SCOPE});
+    var response=await fetch('https://login.microsoftonline.com/'+encodeURIComponent($('microsoftTenant').value.trim()||'common')+'/oauth2/v2.0/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form.toString()});
+    if(!response.ok)await providerError(response);var token=await response.json();microsoftAccessToken=token.access_token;microsoftTokenExpires=Date.now()+(Number(token.expires_in||3600)*1000);
+    var pending=sessionStorage.getItem('nexoMsPendingSync')==='1';sessionStorage.removeItem('nexoMsVerifier');sessionStorage.removeItem('nexoMsState');sessionStorage.removeItem('nexoMsPendingSync');
+    history.replaceState({},document.title,microsoftRedirectUri());
+    if(pending)await syncMicrosoftCalendars();else integrationStatus('Outlook conectado durante esta sesión. Ya puedes sincronizar.');
+  }catch(err){integrationStatus('No se pudo completar la conexión con Microsoft: '+err.message);history.replaceState({},document.title,microsoftRedirectUri())}
+}
+async function graphRequest(url,method,body){
+  var response=await fetch(url,{method:method||'GET',headers:{Authorization:'Bearer '+microsoftAccessToken,'Content-Type':'application/json','Prefer':'outlook.timezone="UTC"'},body:body?JSON.stringify(body):undefined});
+  if(!response.ok)await providerError(response);return response.status===204?{}:response.json();
+}
+async function importOutlookEvents(){
+  var now=new Date(),from=new Date(now.getTime()-30*86400000),to=new Date(now.getTime()+365*86400000),params=new URLSearchParams({startDateTime:from.toISOString(),endDateTime:to.toISOString(),'$select':'id,subject,start,end,location,body,attendees,isAllDay,webLink','$top':'500'}),url='https://graph.microsoft.com/v1.0/me/calendarView?'+params.toString(),count=0;
+  while(url){var data=await graphRequest(url,'GET');(data.value||[]).forEach(function(item){if(upsertExternalEvent('outlook',item))count++});url=data['@odata.nextLink']||null;}
+  return count;
+}
+async function exportOutlookEvents(){
+  var list=getEvents(),count=0,cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);var cutoffIso=iso(cutoff),limit=new Date();limit.setDate(limit.getDate()+365);var limitIso=iso(limit);
+  for(var i=0;i<list.length;i++){var event=list[i];if(event.date<cutoffIso||event.date>limitIso)continue;if(event.sourceProvider&&event.sourceProvider!=='outlook'&&!event.outlookId)continue;
+    var url='https://graph.microsoft.com/v1.0/me/events'+(event.outlookId?'/'+encodeURIComponent(event.outlookId):''),data=await graphRequest(url,event.outlookId?'PATCH':'POST',outlookPayload(event));
+    if(data.id&&!event.outlookId){event.outlookId=data.id;list[i]=event;count++;}else if(data.id||event.outlookId)count++;
+  }
+  saveEvents(list);return count;
+}
+async function syncMicrosoftCalendars(){
+  integrationStatus('Sincronizando Outlook Calendar…');
+  try{var imported=await importOutlookEvents(),exported=await exportOutlookEvents();drawCalendar();integrationStatus('Outlook Calendar actualizado. Importados/actualizados: '+imported+' · Enviados/actualizados desde NEXO: '+exported+'.');}
+  catch(error){integrationStatus('Error con Outlook Calendar: '+error.message)}
+}
+$('outlookConnect').onclick=function(){startMicrosoftAuth(false)};
+$('outlookSync').onclick=function(){if(microsoftAccessToken)syncMicrosoftCalendars();else startMicrosoftAuth(true)};
+$('outlookDisconnect').onclick=function(){microsoftAccessToken=null;microsoftTokenExpires=0;integrationStatus('Outlook desconectado en esta sesión.');};
+finishMicrosoftAuth();
+async function refreshConnectedCalendars(){
+  var changed=false;
+  try{if(googleAccessToken&&Date.now()<googleTokenExpires-60000){await importGoogleEvents();changed=true;}}catch(error){console.warn('Actualización automática Google:',error)}
+  try{if(microsoftAccessToken&&Date.now()<microsoftTokenExpires-60000){await importOutlookEvents();changed=true;}}catch(error){console.warn('Actualización automática Outlook:',error)}
+  if(changed){drawCalendar();integrationStatus('Calendarios externos actualizados automáticamente. Para enviar cambios de NEXO, usa Sincronizar.');}
+}
+setInterval(function(){if(document.visibilityState==='visible')refreshConnectedCalendars()},10*60*1000);
+window.addEventListener('focus',refreshConnectedCalendars);
+
+function checkLocalReminders(){
+  if(localStorage.getItem('nexoNotificationsEnabled')!=='1'||!('Notification' in window)||Notification.permission!=='granted')return;
+  var minutes=Number($('reminderLead').value||localStorage.getItem('nexoReminderLead')||15),now=Date.now(),already={};
+  try{already=JSON.parse(localStorage.getItem('nexoNotifiedEvents')||'{}')}catch(e){}
+  getEvents().forEach(function(event){if(!event.time||event.done)return;var start=new Date(event.date+'T'+event.time+':00').getTime();if(!Number.isFinite(start))return;var trigger=start-minutes*60000,key=event.id+'|'+event.date+'|'+event.time+'|'+minutes;
+    if(now>=trigger&&now<trigger+60000&&!already[key]){
+      already[key]=true;localStorage.setItem('nexoNotifiedEvents',JSON.stringify(already));
+      var title='NEXO · '+event.title,body='Comienza en '+minutes+' minutos'+(event.place?' · '+event.place:'');
+      if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(reg){if(reg&&reg.showNotification)return reg.showNotification(title,{body:body,icon:'./nexo-icon.png',badge:'./nexo-icon.png',tag:'nexo-'+event.id,data:{url:'./'}});if('Notification'in window)new Notification(title,{body:body})}).catch(function(){})}
+      else new Notification(title,{body:body});
+    }
+  });
+}
+$('reminderLead').value=localStorage.getItem('nexoReminderLead')||'15';
+$('reminderLead').onchange=function(){localStorage.setItem('nexoReminderLead',this.value);notificationStatus('Avisos configurados '+this.value+' minutos antes. NEXO debe estar abierto para programarlos en esta versión.')};
+$('enableNotifications').onclick=async function(){
+  if(!('Notification' in window)){notificationStatus('Este navegador no admite notificaciones web.');return}
+  if(!window.isSecureContext){notificationStatus('Las notificaciones requieren HTTPS. Abre NEXO desde GitHub Pages.');return}
+  try{var permission=await Notification.requestPermission();if(permission==='granted'){localStorage.setItem('nexoNotificationsEnabled','1');notificationStatus('Notificaciones activadas. Recibirás avisos mientras NEXO esté abierto o activo.');checkLocalReminders()}else notificationStatus('Permiso de notificaciones no concedido. Puedes cambiarlo en los ajustes del navegador.')}catch(error){notificationStatus('No se pudo activar las notificaciones: '+error.message)}
+};
+if(localStorage.getItem('nexoNotificationsEnabled')==='1')notificationStatus('Notificaciones activadas. NEXO debe permanecer abierto o activo para avisarte en esta versión.');
+setInterval(checkLocalReminders,20000);
+
+/* Instalación de NEXO como aplicación web progresiva */
+window.addEventListener('beforeinstallprompt',function(event){event.preventDefault();installPromptEvent=event;$('installApp').textContent='＋ Instalar NEXO'});
+$('installApp').onclick=async function(){
+  if(installPromptEvent){installPromptEvent.prompt();var choice=await installPromptEvent.userChoice;installPromptEvent=null;if(choice&&choice.outcome==='accepted')$('status').textContent='● NEXO instalado';return}
+  var ua=navigator.userAgent||'',isApple=/iphone|ipad|ipod/i.test(ua);
+  if(isApple&&!window.navigator.standalone){alert('Para instalar NEXO en iPhone o iPad: abre esta página en Safari, pulsa Compartir y elige “Agregar a pantalla de inicio”.');}
+  else if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){alert('NEXO ya está instalado en este dispositivo.');}
+  else{alert('En Chrome, abre el menú ⋮ y selecciona “Instalar aplicación” o “Agregar a pantalla principal”.');}
+};
+window.addEventListener('appinstalled',function(){$('status').textContent='● NEXO instalado'});
+
 var newsData={};
 var newsTimers={};
 var newsPaused={};
@@ -603,7 +860,8 @@ if(next)next.onclick=function(){
 };
 }
 function loadNews(target,q){
-  var feed='https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=es-419&gl=CO&ceid=CO:es-419';
+  var country=String(newsCountry||'CO').toUpperCase();
+  var feed='https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=es-419&gl='+encodeURIComponent(country)+'&ceid='+encodeURIComponent(country+':es-419');
 
   xhr('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed),function(e,t){
     if(e){
@@ -622,22 +880,31 @@ startNewsTimer(target);
     }
   });
 }
-function refreshNews(){loadNews('newsLocal','Bogotá OR Cundinamarca');loadNews('newsColombia','Colombia noticias');loadNews('newsWorld','noticias internacionales mundo')}refreshNews();setInterval(refreshNews,900000);
+function refreshNews(){
+  var localQuery=newsCity?newsCity+' noticias':(newsCountry==='CO'?'Bogotá OR Cundinamarca':'noticias locales');
+  var nationalQuery=newsCountry==='CO'?'Colombia noticias':newsCountry+' noticias';
+  if(newsCity)$('newsLocalTitle').textContent='Noticias de '+newsCity;
+  else $('newsLocalTitle').textContent='Noticias locales';
+  loadNews('newsLocal',localQuery);
+  loadNews('newsColombia',nationalQuery);
+  loadNews('newsWorld','noticias internacionales mundo');
+}
+refreshNews();
+setInterval(refreshNews,900000);
 locate();setInterval(function(){if(lat!==null)loadWeather(lat,lon,primaryCity)},1800000);
 })();
 </script>
   <script>
-  if ("serviceWorker" in navigator) {
+  if ("serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/mi-panel-hogar/service-worker.js")
+      const appBase = new URL("./", document.baseURI);
+      navigator.serviceWorker.register(new URL("service-worker.js", appBase).href, { scope: appBase.pathname })
+        .then(registration => { window.nexoServiceWorkerRegistration = registration; })
         .catch(error => console.error("Error al registrar NEXO:", error));
     });
   }
 </script>
 
-<footer style="text-align:right;padding:18px 22px 12px;color:var(--muted);font-size:11px;opacity:.75">
-  © 2026 NEXO · Todos los derechos reservados.
-</footer>
 
 </body>
 </html>
