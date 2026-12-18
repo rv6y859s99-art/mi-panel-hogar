@@ -120,8 +120,7 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)},months=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],days=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-var lat=null,lon=null,activeTimezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Bogota',currentCountry='CO',holidayCache={},weatherTimer=null,viewDate=new Date(),selectedDate=new Date(),editingId=null,primaryCity='Ubicación actual';
-function pad(n){return n<10?'0'+n:n}function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+var lat=null,lon=null,activeTimezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Bogota',currentCountry='CO',holidayCache={},weatherTimer=null,viewDate=new Date(),selectedDate=new Date(),editingId=null,primaryCity='Ubicación actual',newsCity='',newsCountry='CO',newsLocationReady=false;function pad(n){return n<10?'0'+n:n}function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function setStatus(t){$('status').textContent='● '+t}
 function dayPeriod(h){if(h>=5&&h<7)return ['Amanecer','dawn'];if(h>=7&&h<12)return ['Mañana','morning'];if(h>=12&&h<17)return ['Tarde','afternoon'];if(h>=17&&h<19)return ['Anochecer','dusk'];return ['Noche','night']}
