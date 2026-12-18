@@ -42,6 +42,26 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
 .news-navigation span{
   text-align:center;
 }
+.news-progress{
+  width:100%;
+  height:4px;
+  background:#ffffff20;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:10px;
+}
+
+.news-progress-bar{
+  width:0%;
+  height:100%;
+  background:#236bdb;
+  animation:newsProgress 15s linear forwards;
+}
+
+@keyframes newsProgress{
+  from{width:0%}
+  to{width:100%}
+}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.wrap{padding:13px}.weather-details{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:430px){.card{padding:15px;border-radius:16px}.clock{letter-spacing:-3px}.calendar td{height:47px}.formrow{grid-template-columns:1fr}.weather-emoji{font-size:52px}.temp{font-size:50px}}
 @media(prefers-reduced-motion:no-preference){.weather-emoji{animation:floaty 4s ease-in-out infinite}@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}}
@@ -360,10 +380,10 @@ newsBox.onfocusout=function(){
 
   if(!nav)return;
 
+  nav.style.width='100%';
   nav.innerHTML=total>1?
-    '<div class="news-navigation"><button class="secondary" data-prev>‹ Anterior</button><span class="muted">Página '+(data.page+1)+' de '+total+'</span><button class="secondary" data-next>Siguiente ›</button></div>':
+    '<div class="news-navigation"><button class="secondary" data-prev>‹ Anterior</button><span class="muted">Página '+(data.page+1)+' de '+total+'</span><button class="secondary" data-next>Siguiente ›</button></div><div class="news-progress"><div class="news-progress-bar"></div></div>':
     '<div class="muted">Página 1 de 1</div>';
-
   var prev=nav.querySelector('[data-prev]');
   var next=nav.querySelector('[data-next]');
 
