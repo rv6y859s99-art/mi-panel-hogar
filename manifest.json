@@ -2,7 +2,7 @@
   "id": "./",
   "name": "NEXO · Tu espacio. Todo conectado.",
   "short_name": "NEXO",
-  "description": "Panel personal con clima, calendario, reuniones, noticias y recordatorios.",
+  "description": "Panel personal con clima, calendario, reuniones, noticias y agenda.",
   "lang": "es-CO",
   "start_url": "./",
   "scope": "./",

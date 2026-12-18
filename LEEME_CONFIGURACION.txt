@@ -1,58 +1,37 @@
-NEXO · Actualización PWA y calendarios externos
-===============================================
+NEXO · Paquete corregido — noticias locales y calendario
+=======================================================
 
-ARCHIVOS DEL PAQUETE
-- index.html: aplicación NEXO con conexión OAuth configurable a Google Calendar y Microsoft Outlook, importación/sincronización de eventos, noticias locales según la ciudad detectada y opción de instalación. No incorpora módulo de notificaciones ni recordatorios.
+ARCHIVOS
+- index.html: aplicación NEXO con calendario externo y noticias por ubicación.
 - manifest.json: identidad e instalación PWA.
-- service-worker.js: caché básica para funcionamiento sin conexión.
-- nexo-icon.png, nexo-icon-180.png, nexo-icon-512.png: iconos de NEXO.
+- service-worker.js: caché con versión 1.2.0; elimina las cachés anteriores de NEXO para evitar una versión antigua.
+- nexo-icon.png, nexo-icon-180.png, nexo-icon-512.png: iconos.
 
-INSTALACIÓN EN GITHUB PAGES
-1. En el repositorio mi-panel-hogar, entra a la raíz (la misma carpeta donde está index.html).
-2. Sube/reemplaza TODOS los archivos de este paquete en la raíz. No borres los demás archivos del proyecto.
-3. Mantén los nombres exactamente como están.
-4. Espera a que GitHub Pages publique y abre https://rv6y859s99-art.github.io/mi-panel-hogar/ . Recarga con Ctrl+F5.
+INSTALACIÓN
+1. Sube/reemplaza los 7 archivos en la raíz del repositorio mi-panel-hogar.
+2. No borres otros archivos del repositorio.
+3. Haz Commit changes.
+4. Abre https://rv6y859s99-art.github.io/mi-panel-hogar/ en una pestaña nueva y recarga.
+5. Si usas NEXO como aplicación instalada, ciérrala completamente y vuelve a abrirla con conexión a internet para aplicar la actualización.
 
-GOOGLE CALENDAR (configuración una sola vez por proyecto)
-1. En Google Cloud Console crea/elige un proyecto y habilita Google Calendar API.
-2. Configura la pantalla de consentimiento OAuth y agrega tu cuenta como usuario de prueba si la app está en modo de pruebas.
-3. Crea un OAuth Client ID de tipo Web application.
-4. En Authorized JavaScript origins agrega: https://rv6y859s99-art.github.io
-   No pongas la ruta /mi-panel-hogar/ en el origen.
-5. Copia el Client ID y pégalo en NEXO > Conectar Google Calendar > campo Google OAuth Client ID.
-6. Pulsa Guardar configuración y luego Conectar Google o Sincronizar Google.
-
-MICROSOFT OUTLOOK CALENDAR
-1. Registra una aplicación en Microsoft Entra admin center / App registrations.
-2. En Authentication agrega una plataforma Single-page application (SPA).
-3. Como Redirect URI registra exactamente:
-   https://rv6y859s99-art.github.io/mi-panel-hogar/
-4. En API permissions agrega permisos delegados de Microsoft Graph: User.Read y Calendars.ReadWrite.
-5. Copia Application (client) ID. Pégalo en NEXO. Tenant puede quedarse como common para cuentas personales y laborales compatibles.
-6. Guarda y pulsa Conectar Outlook o Sincronizar Outlook.
-
-QUÉ HACE LA SINCRONIZACIÓN
-- Importa eventos del calendario remoto a la agenda NEXO (ventana de 30 días anteriores a 365 días futuros).
-- Envía a la cuenta remota las actividades de NEXO y actualiza las que ya tengan su ID remoto.
-- Mientras NEXO permanece abierto, vuelve a consultar los calendarios conectados cada 10 minutos y al regresar a la pestaña. La sincronización hacia el proveedor (publicar/actualizar eventos creados en NEXO) se ejecuta al pulsar Sincronizar.
-- Las conexiones OAuth y tokens se manejan en el navegador. No introduzcas client secrets ni contraseñas en NEXO.
-- Los eventos locales siguen guardados en el almacenamiento del navegador de ese dispositivo. Para sincronización multiusuario/multidispositivo propia de NEXO hace falta una base de datos y backend.
-
+CALENDARIOS EXTERNOS
+- El panel disponible solo conecta Google Calendar y Microsoft Outlook para importar y enviar/actualizar eventos.
+- Google requiere un OAuth Client ID de tipo Web y Calendar API habilitada. Origen autorizado: https://rv6y859s99-art.github.io
+- Microsoft requiere una app SPA en Entra. URI de redirección: https://rv6y859s99-art.github.io/mi-panel-hogar/
+- Los Client IDs se configuran dentro de NEXO; nunca introduzcas client secrets.
 
 NOTICIAS LOCALES
-- La ciudad se detecta con la ubicación del dispositivo cuando el usuario la autoriza; se convierte la coordenada a ciudad mediante el servicio de reverse geocoding de BigDataCloud.
-- Si no se concede ubicación, NEXO intenta usar la ciudad aproximada de la conexión a internet. Esa ubicación por IP puede no ser tan precisa.
-- Si no se detecta ninguna ciudad, NEXO no sustituye la ubicación por Bogotá: muestra un mensaje de detección.
-- Los titulares se consultan con Google News RSS usando la ciudad detectada. Se usa rss2json como primera vía y AllOrigins como alternativa para obtener el RSS. La disponibilidad de estos servicios externos puede variar.
+- NEXO intenta obtener la ciudad mediante la ubicación GPS del navegador y geocodificación inversa.
+- Si no se concede GPS, usa la ciudad aproximada de la conexión a internet, si el proveedor la entrega; la interfaz marca el dato como aproximado. La IP puede señalar una ciudad equivocada.
+- Cuando cambia la ciudad detectada, se actualiza la consulta local y las respuestas antiguas se descartan.
+- La fuente es Google News RSS. Para leer el RSS desde el navegador usa primero proxy.cors.dev y, si falla, AllOrigins y CodeTabs. Son servicios externos y su disponibilidad puede variar.
+- Si el navegador bloqueó antes el permiso de ubicación, entra a la configuración del sitio en Chrome, cambia Ubicación a Permitir y pulsa «Actualizar ubicación» en NEXO.
 
 NOTIFICACIONES Y RECORDATORIOS
-- Se retiraron del calendario por decisión de diseño. No aparece un módulo de notificaciones ni se programan avisos locales.
-- La sincronización de Google Calendar y Outlook se mantiene disponible de forma independiente.
+- El módulo independiente de notificaciones y recordatorios fue retirado. No hay controles ni avisos de recordatorio en el calendario.
+- Las actividades de tipo tarea/pendiente siguen siendo actividades normales de agenda; no generan avisos.
 
-APP STORE / GOOGLE PLAY
-- El paquete deja NEXO preparado como PWA instalable (manifest, iconos, service worker y modo standalone).
-- Android/Google Play: todavía hace falta generar una Trusted Web Activity (por ejemplo con Bubblewrap), crear la relación Digital Asset Links, firmar el paquete y publicarlo con una cuenta de Play Console.
-- iOS/App Store: no basta con subir este HTML ni con envolver la web. Hace falta una app iOS nativa o híbrida con capacidades y utilidad propias, pruebas, firma y revisión de Apple. La aprobación no puede garantizarse.
-
-LIMITACIÓN IMPORTANTE
-La sincronización externa no queda operativa hasta registrar los client IDs y autorizar la app en Google y Microsoft. Esos valores pertenecen al propietario de las cuentas de desarrollador; no es posible inventarlos ni incluirlos por seguridad.
+IMPORTANTE
+- La sincronización de calendarios requiere configurar los Client IDs y autorizar las cuentas.
+- Las noticias requieren conexión a internet y dependen de proveedores RSS/proxy externos.
+- La caché PWA se actualizó a v1.2.0 para forzar la sustitución de las versiones anteriores.

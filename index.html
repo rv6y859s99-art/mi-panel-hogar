@@ -297,8 +297,8 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
 </div>
 </details>
 <details id="calendarIntegrations" class="integration-panel">
-  <summary>↔ Conectar Google Calendar y Microsoft Outlook</summary>
-  <div class="muted">Conecta tus cuentas para importar reuniones y citas, y para enviar o actualizar actividades creadas en NEXO. La autorización se realiza directamente con cada proveedor.</div>
+  <summary>↔ Sincronizar Google Calendar y Microsoft Outlook</summary>
+  <div class="muted">Conecta tus cuentas para importar reuniones y citas, y enviar o actualizar actividades creadas en NEXO. La autorización se realiza directamente con cada proveedor.</div>
   <div class="formrow full"><input id="googleClientId" type="text" autocomplete="off" placeholder="Google OAuth Client ID (…apps.googleusercontent.com)"></div>
   <div class="formrow full"><input id="microsoftClientId" type="text" autocomplete="off" placeholder="Microsoft Application (client) ID"></div>
   <div class="formrow"><input id="microsoftTenant" type="text" value="common" placeholder="Tenant ID o common"><button type="button" class="secondary" id="saveCalendarConfig">Guardar configuración</button></div>
@@ -367,7 +367,8 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
   <div class="news-section">
     <div class="news-section-heading">
       <span class="news-section-number">01</span>
-      <div class="eyebrow" id="newsLocalTitle">Noticias locales</div>
+      <div class="eyebrow" id="newsLocalTitle">Noticias locales · detectando ubicación</div>
+      <button type="button" id="refreshNewsLocation" class="secondary" style="font-size:10px;padding:6px 8px">Actualizar ubicación</button>
     </div>
     <div id="newsLocal" class="muted">Detectando ubicación...</div>
     <div id="newsLocalNav"></div>
@@ -475,7 +476,7 @@ function tick(){
 
 tick();
 setInterval(tick,15000);
-function xhr(url,cb){var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=15000;x.onreadystatechange=function(){if(x.readyState===4){if(x.status>=200&&x.status<300)cb(null,x.responseText);else cb(new Error('HTTP '+x.status))}};x.onerror=function(){cb(new Error('Conexión'))};x.ontimeout=function(){cb(new Error('Tiempo agotado'))};x.send()}
+function xhr(url,cb){var x=new XMLHttpRequest(),finished=false;function done(err,text){if(finished)return;finished=true;cb(err,text)}x.open('GET',url,true);x.timeout=15000;x.onreadystatechange=function(){if(x.readyState===4){if(x.status>=200&&x.status<300)done(null,x.responseText);else done(new Error('HTTP '+x.status))}};x.onerror=function(){done(new Error('Conexión'))};x.ontimeout=function(){done(new Error('Tiempo agotado'))};try{x.send()}catch(e){done(e)}}
 function weatherInfo(code,isDay){
   if(code===0)return ['Despejado',isDay?'☀️':'🌙','clear'];
   if(code===1)return ['Mayormente despejado',isDay?'🌤️':'🌙','clear'];
@@ -497,8 +498,12 @@ $('sunrise').textContent=o.daily.sunrise[0].substring(11,16);
 $('sunset').textContent=o.daily.sunset[0].substring(11,16);
 tick();var currentHour=String(c.time||'').slice(0,13);for(var i=0;i<h.time.length;i++){if(String(h.time[i]).slice(0,13)>=currentHour){start=i;break}}$('temp').textContent=Math.round(c.temperature_2m)+'°';$('condition').textContent=info[0];$('weatherIcon').textContent=info[1];$('weatherPlace').textContent=label||primaryCity;$('clockPlace').textContent=label||primaryCity;$('feels').textContent=Math.round(c.apparent_temperature)+'°';$('humidity').textContent=c.relative_humidity_2m+'%';$('wind').textContent=Math.round(c.wind_speed_10m)+' km/h';$('rain').textContent=(h.precipitation_probability[start]==null?'--':h.precipitation_probability[start])+'%';$('weatherUpdated').textContent='Actualizado: '+c.time.replace('T',' ')+' · '+(o.timezone_abbreviation||o.timezone||'hora local');applyWeatherTheme(info[2]);var html='';for(var j=start;j<Math.min(start+12,h.time.length);j++){var inf=weatherInfo(h.weather_code[j],h.is_day[j]===1),hourLabel=String(h.time[j]).slice(11,16);html+='<div class="hour"><div class="h">'+hourLabel+'</div><div class="i">'+inf[1]+'</div><div class="t">'+Math.round(h.temperature_2m[j])+'°</div><div class="p">💧 '+(h.precipitation_probability[j]==null?'--':h.precipitation_probability[j])+'%</div></div>'}$('hourly').innerHTML=html||'<div class="muted">Pronóstico horario no disponible.</div>';setStatus('Clima actualizado')}catch(e){$('condition').textContent='No se pudieron interpretar los datos'}})}
 function usePosition(pos){lat=pos.coords.latitude;lon=pos.coords.longitude;var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'zona horaria del dispositivo';primaryCity='Ubicación actual · '+tz;$('clockPlace').textContent=primaryCity;$('weatherPlace').textContent=primaryCity;loadWeather(lat,lon,primaryCity);detectNewsCityFromCoordinates(lat,lon)}
-function locate(){if(!navigator.geolocation){$('clockPlace').textContent='Activa la ubicación en tu navegador';return}navigator.geolocation.getCurrentPosition(usePosition,function(){$('clockPlace').textContent='Permite la ubicación para usar clima y festivos automáticos';$('weatherPlace').textContent='Ubicación no disponible';setStatus('Falta permiso de ubicación')},{enableHighAccuracy:true,timeout:15000,maximumAge:300000});if(navigator.geolocation.watchPosition){navigator.geolocation.watchPosition(function(p){var moved=lat===null||Math.abs(lat-p.coords.latitude)>.08||Math.abs(lon-p.coords.longitude)>.08;if(moved)usePosition(p)},function(){},{enableHighAccuracy:false,maximumAge:300000,timeout:20000})}}
+function locate(){if(!navigator.geolocation){$('clockPlace').textContent='Activa la ubicación en tu navegador';return}navigator.geolocation.getCurrentPosition(usePosition,function(){$('clockPlace').textContent='Permite la ubicación para usar clima y festivos automáticos';$('weatherPlace').textContent='Ubicación no disponible';setStatus('Falta permiso de ubicación')},{enableHighAccuracy:true,timeout:15000,maximumAge:300000});if(navigator.geolocation.watchPosition){navigator.geolocation.watchPosition(function(p){var moved=lat===null||Math.abs(lat-p.coords.latitude)>.02||Math.abs(lon-p.coords.longitude)>.02;if(moved)usePosition(p)},function(){},{enableHighAccuracy:false,maximumAge:300000,timeout:20000})}}
 $('refreshWeather').onclick=function(){if(lat!==null)loadWeather(lat,lon,primaryCity);else locate()};
+$('refreshNewsLocation').onclick=function(){if($('newsLocal'))$('newsLocal').innerHTML='<div class="muted">Actualizando ubicación del dispositivo…</div>';locate()};
+  function normalizePlace(value){
+    return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().trim();
+  }
   function applyNewsLocation(city,country,region,source){
     city=String(city||'').trim();
     if(!city)return;
@@ -507,26 +512,37 @@ $('refreshWeather').onclick=function(){if(lat!==null)loadWeather(lat,lon,primary
       return;
     }
     var nextCountry=String(country||newsCountry||'CO').toUpperCase();
-    var changed=city.toLocaleLowerCase()!==String(newsCity||'').toLocaleLowerCase()||nextCountry!==newsCountry;
+    var changed=normalizePlace(city)!==normalizePlace(newsCity)||nextCountry!==newsCountry||normalizePlace(region)!==normalizePlace(newsRegion);
     newsCity=city;
     newsCountry=nextCountry;
     newsRegion=String(region||'').trim();
     newsLocationSource=source||'ip';
     newsLocationReady=true;
-    if($('newsLocalTitle'))$('newsLocalTitle').textContent='Noticias locales · '+newsCity;
+    if($('newsLocalTitle'))$('newsLocalTitle').textContent='Noticias locales · '+newsCity+(newsLocationSource==='ip'?' (ubicación aproximada)':'');
     if(changed)refreshNews();
+  }
+  function useReverseGeocodeResult(o,source){
+    var address=o&&o.address?o.address:{};
+    var city=(o&&(o.city||o.locality||o.town||o.municipality))||address.city||address.town||address.municipality||address.village||address.hamlet||'';
+    var region=(o&&(o.principalSubdivision||o.region))||address.state||address.region||'';
+    var country=(o&&(o.countryCode||o.country_code))||address.country_code||newsCountry;
+    if(city)applyNewsLocation(city,country,region,source);
+    return !!city;
   }
   function detectNewsCityFromCoordinates(latitude,longitude){
     var now=Date.now();
-    if(now-lastNewsGeoLookupAt<120000)return;
+    if(now-lastNewsGeoLookupAt<30000)return;
     lastNewsGeoLookupAt=now;
-    var url='https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+encodeURIComponent(latitude)+'&longitude='+encodeURIComponent(longitude)+'&localityLanguage=es';
-    xhr(url,function(err,txt){
-      if(err)return;
-      try{
-        var o=JSON.parse(txt),city=o.city||o.locality||'';
-        if(city)applyNewsLocation(city,o.countryCode||newsCountry,o.principalSubdivision||'', 'gps');
-      }catch(e){console.warn('No se pudo identificar la ciudad actual:',e)}
+    var bigDataUrl='https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+encodeURIComponent(latitude)+'&longitude='+encodeURIComponent(longitude)+'&localityLanguage=es';
+    xhr(bigDataUrl,function(err,txt){
+      var found=false;
+      if(!err){try{found=useReverseGeocodeResult(JSON.parse(txt),'gps')}catch(e){console.warn('Respuesta de ubicación no válida:',e)}}
+      if(found)return;
+      var osmUrl='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(latitude)+'&lon='+encodeURIComponent(longitude)+'&zoom=10&addressdetails=1&accept-language=es';
+      xhr(osmUrl,function(osmErr,osmText){
+        if(osmErr){console.warn('No se pudo resolver la ciudad por GPS:',osmErr);return;}
+        try{useReverseGeocodeResult(JSON.parse(osmText),'gps')}catch(e){console.warn('No se pudo interpretar la ubicación GPS:',e)}
+      });
     });
   }
   function detectCountry(){
@@ -535,13 +551,14 @@ $('refreshWeather').onclick=function(){if(lat!==null)loadWeather(lat,lon,primary
       try{
         var o=JSON.parse(txt);
         if(o.success&&o.country_code){
-          newsCountry=String(o.country_code).toUpperCase();
+          var country=String(o.country_code).toUpperCase();
+          newsCountry=country;
           if($('countrySelect').value==='auto'){
-            currentCountry=newsCountry;
+            currentCountry=country;
             loadHolidays();
           }
-          if(o.city&&newsLocationSource!=='gps')applyNewsLocation(o.city,newsCountry,o.region||'','ip');
-          else refreshNews();
+          if(o.city&&newsLocationSource!=='gps')applyNewsLocation(o.city,country,o.region||'','ip');
+          else if(!newsLocationReady)refreshNews();
         }
       }catch(e){console.warn('No se pudo detectar el país:',e)}
     });
@@ -600,7 +617,7 @@ function resetForm(){editingId=null;$('eventTitle').value='';$('eventTime').valu
 $('cancelEdit').onclick=resetForm;$('saveEvent').onclick=function(){var title=$('eventTitle').value.trim(),date=$('eventDate').value;if(!title||!date){alert('Escribe un título y selecciona una fecha.');return}var a=getEvents(),old=editingId?a.filter(function(x){return x.id===editingId})[0]:null,obj={id:editingId||String(Date.now())+'-'+Math.random().toString(16).slice(2),title:title,date:date,time:$('eventTime').value,type:$('eventType').value,place:$('eventPlace').value.trim(),notes:$('eventNotes').value.trim(),done:old?!!old.done:false,googleId:old?old.googleId||null:null,outlookId:old?old.outlookId||null:null,sourceProvider:old?old.sourceProvider||null:null,sourceId:old?old.sourceId||null:null};if(editingId){a=a.map(function(x){return x.id===editingId?obj:x})}else a.push(obj);saveEvents(a);selectedDate=new Date(date+'T12:00:00');viewDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);resetForm();drawCalendar()};
 $('eventDate').value=iso(selectedDate);drawCalendar();loadHolidays();
 
-/* NEXO: integraciones de calendario y recordatorios */
+/* NEXO: sincronización con calendarios externos */
 var googleAccessToken=null,googleTokenExpires=0,microsoftAccessToken=null,microsoftTokenExpires=0,installPromptEvent=null;
 var GOOGLE_SCOPE='https://www.googleapis.com/auth/calendar.events';
 var MS_SCOPE='User.Read Calendars.ReadWrite';
@@ -783,6 +800,7 @@ window.addEventListener('appinstalled',function(){$('status').textContent='● N
 var newsData={};
 var newsTimers={};
 var newsPaused={};
+var newsRequestVersions={};
   function startNewsTimer(target){
   clearInterval(newsTimers[target]);
 
@@ -858,10 +876,12 @@ if(next)next.onclick=function(){
 function parseRssItems(xmlText){
   var doc=new DOMParser().parseFromString(xmlText,'text/xml');
   if(doc.querySelector('parsererror'))return [];
-  return Array.prototype.map.call(doc.querySelectorAll('item'),function(item){
-    var source=item.querySelector('source');
-    return {title:item.querySelector('title')?item.querySelector('title').textContent:'',link:item.querySelector('link')?item.querySelector('link').textContent:'',author:source?source.textContent:'Google News'};
-  }).filter(function(item){return item.title&&item.link;});
+  var nodes=doc.querySelectorAll('item, entry');
+  return Array.prototype.map.call(nodes,function(item){
+    var titleNode=item.querySelector('title'),linkNode=item.querySelector('link'),source=item.querySelector('source, author');
+    var link=linkNode?(linkNode.textContent||linkNode.getAttribute('href')||''):'';
+    return {title:titleNode?titleNode.textContent:'',link:link,author:source?(source.textContent||'Google News'):'Google News'};
+  }).filter(function(item){return item.title&&/^https?:\/\//i.test(item.link);});
 }
 function showNewsItems(target,items){
   if(!items.length){
@@ -875,38 +895,56 @@ function showNewsItems(target,items){
   startNewsTimer(target);
 }
 function loadNews(target,q){
+  var version=(newsRequestVersions[target]||0)+1;
+  newsRequestVersions[target]=version;
   var country=String(newsCountry||'CO').toUpperCase();
-  var feed='https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=es-419&gl='+encodeURIComponent(country)+'&ceid='+encodeURIComponent(country+':es-419');
+  var language='es-419';
+  var feed='https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl='+language+'&gl='+encodeURIComponent(country)+'&ceid='+encodeURIComponent(country+':'+language);
   $(target).innerHTML='<div class="muted">Buscando titulares…</div>';
-  var jsonUrl='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed)+'&count=30';
-  xhr(jsonUrl,function(err,t){
-    if(!err){
-      try{
-        var response=JSON.parse(t),items=response.items||[];
-        if(response.status==='ok'&&items.length){showNewsItems(target,items);return;}
-      }catch(ex){console.warn('RSS JSON no disponible para '+target,ex);}
-    }
-    var fallback='https://api.allorigins.win/raw?url='+encodeURIComponent(feed);
-    xhr(fallback,function(fallbackError,xml){
-      if(!fallbackError){
-        try{showNewsItems(target,parseRssItems(xml));return;}
-        catch(parseError){console.warn('No se pudo procesar el RSS alternativo:',parseError);}
-      }
-      $(target).innerHTML='<div class="muted">No fue posible cargar noticias en este momento. Comprueba tu conexión e inténtalo de nuevo.</div>';
+  $(target+'Nav').innerHTML='';
+  var candidates=[
+    {url:'https://proxy.cors.dev/'+feed,kind:'xml'},
+    {url:'https://api.allorigins.win/raw?url='+encodeURIComponent(feed),kind:'xml'},
+    {url:'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(feed),kind:'xml'}
+  ];
+  function isCurrent(){return newsRequestVersions[target]===version;}
+  function tryCandidate(index){
+    if(!isCurrent())return;
+    if(index>=candidates.length){
+      $(target).innerHTML='<div class="muted">No fue posible cargar noticias ahora. Revisa tu conexión o vuelve a intentarlo más tarde.</div>';
       $(target+'Nav').innerHTML='';
+      return;
+    }
+    xhr(candidates[index].url,function(err,text){
+      if(!isCurrent())return;
+      if(!err){
+        try{
+          var items=[];
+          if(candidates[index].kind==='json'){
+            var response=JSON.parse(text);
+            items=Array.isArray(response.items)?response.items.map(function(item){return {title:item.title||'',link:item.link||'',author:item.author||item.source||'Google News'}}).filter(function(item){return item.title&&/^https?:\/\//i.test(item.link);}):[];
+          }else items=parseRssItems(text);
+          if(items.length){showNewsItems(target,items);return;}
+        }catch(ex){console.warn('Fuente de noticias no válida para '+target,ex);}
+      }
+      tryCandidate(index+1);
     });
-  });
+  }
+  tryCandidate(0);
 }
 function refreshNews(){
   var nationalQuery=newsCountry==='CO'?'Colombia noticias':newsCountry+' noticias';
   if(newsLocationReady&&newsCity){
-    $('newsLocalTitle').textContent='Noticias locales · '+newsCity;
+    var locationLabel='Noticias locales · '+newsCity+(newsLocationSource==='ip'?' (ubicación aproximada)':'');
+    $('newsLocalTitle').textContent=locationLabel;
     var localQuery='"'+newsCity+'" noticias';
-    if(newsRegion&&newsRegion.toLocaleLowerCase()!==newsCity.toLocaleLowerCase())localQuery+=' '+newsRegion;
+    if(newsRegion)localQuery+=' "'+newsRegion+'"';
+    localQuery+=' when:7d';
     loadNews('newsLocal',localQuery);
   }else{
-    $('newsLocalTitle').textContent='Noticias locales';
-    $('newsLocal').innerHTML='<div class="muted">Detectando tu ciudad para mostrar noticias de la zona…</div>';
+    newsRequestVersions.newsLocal=(newsRequestVersions.newsLocal||0)+1;
+    $('newsLocalTitle').textContent='Noticias locales · detectando ubicación';
+    $('newsLocal').innerHTML='<div class="muted">Permite la ubicación del dispositivo para encontrar noticias de la ciudad donde estés. Si no autorizas GPS, se intentará una ubicación aproximada.</div>';
     $('newsLocalNav').innerHTML='';
   }
   loadNews('newsColombia',nationalQuery);
@@ -922,8 +960,11 @@ locate();setInterval(function(){if(lat!==null)loadWeather(lat,lon,primaryCity)},
   if ("serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", () => {
       const appBase = new URL("./", document.baseURI);
-      navigator.serviceWorker.register(new URL("service-worker.js", appBase).href, { scope: appBase.pathname })
-        .then(registration => { window.nexoServiceWorkerRegistration = registration; })
+      navigator.serviceWorker.register(new URL("service-worker.js", appBase).href, { scope: appBase.pathname, updateViaCache: "none" })
+        .then(registration => {
+          window.nexoServiceWorkerRegistration = registration;
+          registration.update().catch(() => {});
+        })
         .catch(error => console.error("Error al registrar NEXO:", error));
     });
   }
