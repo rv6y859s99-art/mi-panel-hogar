@@ -146,47 +146,36 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
   }
 }
 
-@media (orientation:landscape) and (max-height:500px){
-  .news-section:nth-of-type(2),
-  .news-section:nth-of-type(3){
-    display:inline-block;
-    vertical-align:top;
-    width:calc(50% - 12px);
-  }
-
-  .news-section:nth-of-type(2){
-    margin-right:20px;
-  }
-
-  .news-section:nth-of-type(4){
-    display:block;
-    width:100%;
-    margin-top:18px;
-  }
-}
 /* Distribución de noticias */
-.news-section:nth-of-type(2),
-.news-section:nth-of-type(3) {
-  display: inline-block;
-  vertical-align: top;
-  width: calc(50% - 12px);
+.news-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
 }
 
-.news-section:nth-of-type(2) {
-  margin-right: 20px;
+.news-grid .news-section:nth-child(3) {
+  grid-column: 1 / -1;
 }
 
-.news-section:nth-of-type(4) {
-  display: block;
-  width: 100%;
-  margin-top: 18px;
+.news-section {
+  min-width: 0;
+}
+
+/* En pantallas verticales, noticias apiladas */
+@media (max-width: 600px) and (orientation: portrait) {
+  .news-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .news-grid .news-section:nth-child(3) {
+    grid-column: auto;
+  }
 }
 
 /* Separación entre columnas y noticias */
 .layout {
   margin-bottom: 22px;
 }
-  @media(max-width:600px){
   .news-section:nth-of-type(2),
   .news-section:nth-of-type(3){
     display:block;
@@ -258,8 +247,8 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
     </div>
   </div>
 </div>
-<div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><div class="section-head"><div class="eyebrow">Pronóstico · próximas 12 horas</div><span class="muted" id="forecastLabel">Hora local</span></div><div class="hourly" id="hourly"><div class="muted">Cargando pronóstico por horas…</div></div></div><section class="card"><div class="section-head"><div class="eyebrow">Otras ciudades</div></div><div class="formrow"><input id="cityInput" placeholder="Agregar ciudad (ej. Medellín)"><button id="addCity">Agregar ciudad</button></div><div class="cities" id="cities"></div><div class="muted" style="margin-top:9px">Las ciudades adicionales se consultan por separado y no cambian tu reloj local.</div></section>
-</section>
+
+  </section>
 </div>
 <div class="stack">
 <section class="card">
@@ -333,6 +322,7 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
   
 <section class="card">
   <div class="eyebrow">Noticias · Ubicación automática</div>
+  <div class="news-grid">
 
   <div class="news-section">
     <div class="news-section-heading">
@@ -360,6 +350,7 @@ body.night .clock-card:before{background-image:url("https://images.unsplash.com/
     <div id="newsWorld" class="muted">Cargando titulares…</div>
     <div id="newsWorldNav"></div>
   </div>
+    </div>
 </section>
 
 <footer class="foot">MI HOGAR · DATOS ACTUALIZADOS CUANDO HAY CONEXIÓN · VERSIÓN 2</footer>
